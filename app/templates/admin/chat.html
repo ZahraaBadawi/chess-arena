@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ _('chat_log') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ _('chat_log') }}</h1><p class="muted">{{ game.white.username if game.white else '' }} ⚔ {{ game.black.username if game.black else '' }} · <a href="{{ url_for('dashboard.game_detail', public_id=game.public_id) }}">{{ _('view') }}</a></p></div></div>
+{% include "admin/_nav.html" %}
+<div class="card">
+  <p class="muted small">{{ _('chat_privacy_note') }}</p>
+  {% if messages %}<ul class="list">{% for m in messages %}<li><b>{{ m.sender.username if m.sender else '?' }}</b> <span>{{ m.body }}</span>
+    {% if m.is_flagged %}<span class="tag loss">{{ _('flagged') }}</span>{% endif %}<span class="muted small" style="margin-inline-start:auto">{{ m.created_at.strftime('%H:%M:%S') }}</span></li>{% endfor %}</ul>
+  {% else %}<p class="empty">—</p>{% endif %}
+</div>
+{% endblock %}

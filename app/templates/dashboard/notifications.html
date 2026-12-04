@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ _('notifications') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ _('notifications') }}</h1></div>
+<div class="card">
+  {% if items %}<ul class="list">{% for n in items %}
+    <li>{{ icon('bell') }} <span>{{ n | notification_text }}</span>
+      {% if not n.is_read %}<span class="tag gold">{{ _('new') }}</span>{% endif %}
+      <span class="muted small" style="margin-inline-start:auto">{{ n.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+      {% if n.link %}<a class="btn btn-sm" href="{{ n.link }}">{{ _('open') }}</a>{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p class="empty">{{ icon('bell') }}<br>{{ _('no_notifications') }}</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ _('online_players') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ _('online_players') }}</h1><p class="muted">{{ _('online_players_desc') }}</p></div>
+  <div class="row"><select class="input" id="challenge-tc" style="width:auto" aria-label="{{ _('time_control') }}">{% for key in time_controls if key != 'unlimited' %}<option value="{{ key }}" {{ 'selected' if key == '5+0' }}>{{ key }}</option>{% endfor %}</select>
+  <label class="checkbox"><input type="checkbox" id="challenge-rated"> {{ _('rated') }}</label></div></div>
+<div class="card">
+  {% if players %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{{ _('player') }}</th><th>Bullet</th><th>Blitz</th><th>Rapid</th><th></th></tr></thead>
+    <tbody>{% for p in players %}<tr data-player="{{ p.username }}">
+      <td><span class="status-dot on"></span> <img class="avatar" src="{{ p.avatar_url }}" alt="" style="width:26px;height:26px"> <a href="{{ url_for('dashboard.profile', username=p.username) }}">{{ p.display_name }}</a></td>
+      <td>{{ p.rating_for('bullet') }}</td><td>{{ p.rating_for('blitz') }}</td><td>{{ p.rating_for('rapid') }}</td>
+      <td><button class="btn btn-sm btn-primary" data-challenge="{{ p.username }}">{{ icon('knight') }} {{ _('challenge') }}</button></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="empty">{{ icon('users') }}<br>{{ _('nobody_online') }}</p>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/lobby.js') }}?v={{ app_version }}"></script>{% endblock %}

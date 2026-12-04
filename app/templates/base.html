@@ -1,0 +1,98 @@
+{% from "partials/icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="{{ current_lang }}" dir="{{ text_dir }}" data-theme="{{ ui.theme }}" data-mode="{{ ui.color_mode }}" class="{{ 'reduced-motion' if ui.reduced_motion }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="theme-color" content="#0b0c0f">
+  <meta name="description" content="{{ _('meta_description') }}">
+  <title>{% block title %}{{ _('app_name') }}{% endblock %} · Chess Arena</title>
+  <link rel="icon" href="{{ url_for('static', filename='icons/favicon.ico') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-180.png') }}">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v={{ app_version }}">
+  {% block styles %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">{{ _('skip_to_content') }}</a>
+  <noscript><div class="noscript">{{ _('noscript') }}</div></noscript>
+
+  <header class="navbar">
+    <div class="container">
+      <button class="btn btn-ghost btn-icon nav-toggle" aria-label="{{ _('menu') }}" aria-expanded="false">{{ icon('menu') }}</button>
+      <a class="brand" href="{{ url_for('main.index') }}"><img src="{{ url_for('static', filename='images/logo.svg') }}" alt=""><span>CHESS <b>ARENA</b></span></a>
+      <nav class="nav-links" aria-label="{{ _('main_navigation') }}">
+        {% set ep = request.endpoint or '' %}
+        <a href="{{ url_for('play.modes') }}" class="{{ 'active' if ep.startswith('play.') }}">{{ _('nav_play') }}</a>
+        <a href="{{ url_for('dashboard.leaderboard') }}" class="{{ 'active' if ep == 'dashboard.leaderboard' }}">{{ _('nav_leaderboard') }}</a>
+        <a href="{{ url_for('dashboard.analysis') }}" class="{{ 'active' if ep == 'dashboard.analysis' }}">{{ _('nav_analysis') }}</a>
+        <a href="{{ url_for('main.rules') }}" class="{{ 'active' if ep == 'main.rules' }}">{{ _('nav_learn') }}</a>
+        {% if current_user.is_authenticated and current_user.is_moderator %}<a href="{{ url_for('admin.index') }}" class="{{ 'active' if ep.startswith('admin.') }}">{{ _('nav_admin') }}</a>{% endif %}
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-ghost btn-icon hide-mobile" href="{{ url_for('set_language', code='en' if current_lang == 'ar' else 'ar') }}" title="{{ _('switch_language') }}" aria-label="{{ _('switch_language') }}">{{ icon('lang') }}</a>
+        <button class="btn btn-ghost btn-icon" data-toggle-mode title="{{ _('toggle_mode') }}" aria-label="{{ _('toggle_mode') }}">{{ icon('moon') }}</button>
+        <button class="btn btn-ghost btn-sm hide-mobile" data-install-pwa hidden>{{ icon('download') }} {{ _('install_app') }}</button>
+        {% if current_user.is_authenticated %}
+          <a class="btn btn-ghost btn-icon badge-dot" data-notifications data-count="{{ unread_notifications }}" href="{{ url_for('dashboard.notifications') }}" aria-label="{{ _('notifications') }}">{{ icon('bell') }}</a>
+          <div class="dropdown">
+            <button class="btn btn-ghost btn-sm" aria-haspopup="true" aria-expanded="false">
+              <img class="avatar" src="{{ current_user.avatar_url }}" alt=""><span class="hide-mobile">{{ current_user.username }}</span>
+            </button>
+            <div class="dropdown-menu" role="menu">
+              <a href="{{ url_for('dashboard.index') }}" role="menuitem">{{ icon('chart') }} {{ _('dashboard') }}</a>
+              <a href="{{ url_for('dashboard.profile', username=current_user.username) }}" role="menuitem">{{ icon('user') }} {{ _('profile') }}</a>
+              <a href="{{ url_for('dashboard.friends') }}" role="menuitem">{{ icon('users') }} {{ _('friends') }}</a>
+              <a href="{{ url_for('dashboard.history') }}" role="menuitem">{{ icon('file') }} {{ _('game_history') }}</a>
+              <a href="{{ url_for('dashboard.stats') }}" role="menuitem">{{ icon('chart') }} {{ _('statistics') }}</a>
+              <a href="{{ url_for('dashboard.achievements') }}" role="menuitem">{{ icon('trophy') }} {{ _('achievements') }}</a>
+              <a href="{{ url_for('main.settings') }}" role="menuitem">{{ icon('settings') }} {{ _('settings') }}</a>
+              <hr>
+              <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" role="menuitem">{{ icon('logout') }} {{ _('logout') }}</button></form>
+            </div>
+          </div>
+        {% else %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.login') }}">{{ _('login') }}</a>
+          <a class="btn btn-primary btn-sm hide-mobile" href="{{ url_for('auth.register_view') }}">{{ _('register') }}</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}<div class="flash {{ category }}" data-flash="{{ category }}" role="status">{{ message }}</div>{% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div>© Chess Arena V{{ app_version }} — {{ _('footer_tagline') }}</div>
+      <div class="row">
+        <a href="{{ url_for('main.rules') }}">{{ _('nav_learn') }}</a>
+        <a href="{{ url_for('main.download') }}">{{ _('download_desktop') }}</a>
+        <a href="{{ url_for('main.api_docs') }}">API</a>
+        <a href="{{ url_for('main.settings') }}">{{ _('settings') }}</a>
+        <a href="{{ url_for('set_language', code='en' if current_lang == 'ar' else 'ar') }}">{{ 'English' if current_lang == 'ar' else 'العربية' }}</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="application/json" id="i18n-data">{{ i18n_catalog | tojson }}</script>
+  <script type="application/json" id="ui-data">{{ ui | tojson }}</script>
+  <script type="application/json" id="page-data">{{ dict({
+    'logged_in': current_user.is_authenticated,
+    'username': current_user.username if current_user.is_authenticated else None,
+    'user_id': current_user.id if current_user.is_authenticated else None,
+    'desktop_mode': desktop_mode,
+    'connect_socket': current_user.is_authenticated and socketio_client_available,
+  }, **(page_data if page_data is defined else {})) | tojson }}</script>
+  {% if current_user.is_authenticated and socketio_client_available %}<script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}"></script>{% endif %}
+  <script src="{{ url_for('static', filename='js/app.js') }}?v={{ app_version }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

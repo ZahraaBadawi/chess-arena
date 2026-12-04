@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "partials/games_table.html" import pagination_nav with context %}
+{% block title %}{{ _('users') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ _('users') }}</h1>
+  <form class="row" method="get"><input class="input" name="q" value="{{ q }}" placeholder="{{ _('search') }}" style="width:220px"><button class="btn">{{ _('search') }}</button></form></div>
+{% include "admin/_nav.html" %}
+<div class="card table-wrap"><table class="table">
+  <thead><tr><th>{{ _('username') }}</th><th>{{ _('email') }}</th><th>{{ _('role') }}</th><th>{{ _('status') }}</th><th>{{ _('member_since') }}</th><th>{{ _('actions') }}</th></tr></thead>
+  <tbody>{% for u in pagination.items %}
+  <tr><td><a href="{{ url_for('dashboard.profile', username=u.username) }}">{{ u.username }}</a></td><td class="muted">{{ u.email }}</td>
+    <td>{% if current_user.is_admin and u.id != current_user.id %}
+      <form method="post" action="{{ url_for('admin.change_role', user_id=u.id) }}" class="row"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select class="input" name="role" style="width:auto;padding:.3rem">{% for r in roles %}<option value="{{ r }}" {{ 'selected' if u.role == r }}>{{ _('role_' ~ r) }}</option>{% endfor %}</select>
+        <button class="btn btn-sm">{{ _('save') }}</button></form>
+      {% else %}{{ _('role_' ~ u.role) }}{% endif %}</td>
+    <td>{% if u.is_banned %}<span class="tag loss">{{ _('banned') }}</span>{% elif u.is_online %}<span class="tag win">{{ _('online') }}</span>{% else %}<span class="tag">{{ _('offline') }}</span>{% endif %}</td>
+    <td class="small muted">{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+    <td>{% if u.id != current_user.id and not u.is_admin and (current_user.is_admin or u.role == 'player') %}
+      <form method="post" action="{{ url_for('admin.ban', user_id=u.id) }}" class="row" {% if not u.is_banned %}data-confirm="{{ _('confirm_ban', username=u.username) }}"{% endif %}>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if not u.is_banned %}<input class="input" name="reason" placeholder="{{ _('reason') }}" maxlength="255" style="width:140px;padding:.3rem">{% endif %}
+        <button class="btn btn-sm {{ '' if u.is_banned else 'btn-danger' }}">{{ _('unban') if u.is_banned else _('ban') }}</button></form>{% endif %}</td></tr>
+  {% endfor %}</tbody></table>
+  {{ pagination_nav(pagination, 'admin.users', q=q) }}</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ _('nav_admin') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ _('admin_dashboard') }}</h1><p class="muted">{{ _('role_' ~ current_user.role) }}</p></div></div>
+{% include "admin/_nav.html" %}
+<div class="grid grid-3">
+  <div class="card stat"><span class="label">{{ _('users') }}</span><span class="value">{{ stats.users }}</span></div>
+  <div class="card stat"><span class="label">{{ _('online_now') }}</span><span class="value">{{ stats.online }}</span></div>
+  <div class="card stat"><span class="label">{{ _('active_games') }}</span><span class="value">{{ stats.active_games }}</span></div>
+  <div class="card stat"><span class="label">{{ _('finished_games') }}</span><span class="value">{{ stats.finished_games }}</span></div>
+  <div class="card stat"><span class="label">{{ _('open_reports') }}</span><span class="value" style="color:var(--danger)">{{ stats.open_reports }}</span></div>
+  <div class="card stat"><span class="label">{{ _('banned_accounts') }}</span><span class="value">{{ stats.banned }}</span></div>
+</div>
+<div class="grid grid-2" style="margin-top:1.25rem">
+  <div class="card"><h3>{{ _('last_14_days') }}</h3>
+    <div class="chart" data-chart="bars" data-source="admin-chart" data-keys="games,users" aria-label="{{ _('last_14_days') }}"></div>
+    <p class="muted small"><span class="tag gold">{{ _('games') }}</span> <span class="tag win">{{ _('new_users') }}</span></p></div>
+  <div class="card"><h3>{{ _('games_by_mode') }}</h3>
+    <ul class="list">{% for mode, count in stats.by_mode.items() %}<li>{{ _('mode_' ~ mode) }} <b style="margin-inline-start:auto">{{ count }}</b></li>{% else %}<li class="muted">—</li>{% endfor %}</ul></div>
+</div>
+<script type="application/json" id="admin-chart">{{ chart | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/charts.js') }}?v={{ app_version }}"></script>{% endblock %}

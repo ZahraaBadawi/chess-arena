@@ -1,0 +1,32 @@
+{% from "partials/icons.html" import icon %}
+{% from "partials/board_area.html" import board_column, replay_controls with context %}
+{# Shared by /play/local and the PWA /offline page #}
+<div id="local-game" data-offline="{{ '1' if offline else '0' }}">
+  <div class="game-layout">
+    {{ board_column() }}
+    <aside class="side-panel">
+      <div class="game-status" id="status" role="status" aria-live="polite"></div>
+      <div class="card" style="padding:1rem">
+        <div class="field"><label for="tc"><b>{{ _('time_control') }}</b></label>
+          <select class="input" id="tc">
+            {% for key, (label, initial, inc) in time_controls.items() %}<option value="{{ key }}" {{ 'selected' if key == 'unlimited' }}>{{ _('tc_' ~ label|lower) }} · {{ _('unlimited') if key == 'unlimited' else key }}</option>{% endfor %}
+          </select></div>
+        <label class="checkbox" style="margin-top:.6rem"><input type="checkbox" id="auto-flip" {{ 'checked' if ui.auto_flip_local }}> {{ _('auto_flip') }}</label>
+      </div>
+      <div class="card" style="padding:1rem">
+        <div class="moves-list" id="moves" aria-label="{{ _('moves') }}"></div>
+        {{ replay_controls() }}
+      </div>
+      <div class="board-toolbar">
+        <button class="btn btn-sm" data-action="undo">{{ icon('undo') }} {{ _('undo') }}</button>
+        <button class="btn btn-sm" data-action="flip">{{ icon('flip') }} {{ _('flip_board') }}</button>
+        <button class="btn btn-sm" data-action="pause">{{ _('pause') }}</button>
+        <button class="btn btn-sm" data-action="draw">{{ icon('handshake') }} {{ _('agree_draw') }}</button>
+        <button class="btn btn-sm" data-action="claim" id="btn-claim" hidden>{{ _('claim_draw') }}</button>
+        <button class="btn btn-sm btn-danger" data-action="resign">{{ icon('flag') }} {{ _('resign') }}</button>
+        <button class="btn btn-sm" data-action="pgn">{{ icon('download') }} PGN</button>
+        <button class="btn btn-sm btn-primary" data-action="new">{{ icon('plus') }} {{ _('new_game') }}</button>
+      </div>
+    </aside>
+  </div>
+</div>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "partials/games_table.html" import pagination_nav with context %}
+{% block title %}{{ _('reports') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ _('reports') }}</h1>
+  <div class="segmented">{% for s in ['open', 'resolved', 'dismissed'] %}<a class="btn btn-sm {{ 'btn-primary' if status == s }}" href="{{ url_for('admin.reports', status=s) }}">{{ _('report_' ~ s) }}</a>{% endfor %}</div></div>
+{% include "admin/_nav.html" %}
+<div class="card">
+{% if pagination.items %}<div class="table-wrap"><table class="table">
+  <thead><tr><th>#</th><th>{{ _('reporter') }}</th><th>{{ _('reported_player') }}</th><th>{{ _('reason') }}</th><th>{{ _('details') }}</th><th>{{ _('date') }}</th><th>{{ _('actions') }}</th></tr></thead>
+  <tbody>{% for r in pagination.items %}<tr>
+    <td>{{ r.id }}</td><td>{{ r.reporter.username if r.reporter else '—' }}</td>
+    <td><a href="{{ url_for('dashboard.profile', username=r.reported.username) }}">{{ r.reported.username }}</a></td>
+    <td><span class="tag">{{ _('reason_' ~ r.reason) }}</span></td>
+    <td style="white-space:normal;max-width:320px">{{ r.details or '' }}
+      {% if r.message %}<div class="muted small">“{{ r.message.body }}”</div>{% endif %}
+      {% if r.game_id %}<a class="small" href="{{ url_for('admin.chat_log', game_id=r.game_id) }}">{{ _('chat_log') }}</a>{% endif %}</td>
+    <td class="small muted">{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    <td>{% if r.status == 'open' %}
+      <form method="post" action="{{ url_for('admin.handle_report', report_id=r.id) }}" class="row"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input class="input" name="note" placeholder="{{ _('note') }}" maxlength="300" style="width:130px;padding:.3rem">
+        <button class="btn btn-sm btn-primary" name="action" value="resolved">{{ _('resolve') }}</button>
+        <button class="btn btn-sm" name="action" value="dismissed">{{ _('dismiss') }}</button></form>
+      {% else %}<span class="muted small">{{ r.handled_by.username if r.handled_by else '' }} · {{ r.resolution_note or '' }}</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  {{ pagination_nav(pagination, 'admin.reports', status=status) }}
+{% else %}<p class="empty">{{ _('no_reports') }}</p>{% endif %}
+</div>
+{% endblock %}

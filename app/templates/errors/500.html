@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ code or 500 }}{% endblock %}
+{% block content %}
+<div class="auth-wrap"><div class="card auth-card" style="text-align:center">
+  <div style="font-size:4.5rem;font-weight:900;color:var(--accent);line-height:1">{{ code or 500 }}</div>
+  <img src="{{ url_for('static', filename='pieces/classic/wK.svg') }}" alt="" width="72" height="72" style="margin:1rem auto;display:block;transform:rotate(90deg)">
+  <h1 style="font-size:1.5rem">{% if rate_limited %}{{ _('rate_limited') }}{% elif csrf %}{{ _('csrf_failed') }}{% else %}{{ _('error_500_title') }}{% endif %}</h1>
+  <p class="muted">{{ _('error_500_desc') }}</p>
+  <div class="row" style="justify-content:center"><a class="btn btn-primary" href="{{ url_for('main.index') }}">{{ _('back_home') }}</a>
+    <a class="btn" href="{{ url_for('play.modes') }}">{{ icon('play') }} {{ _('nav_play') }}</a></div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "partials/games_table.html" import pagination_nav with context %}
+{% block title %}{{ _('games') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ _('games') }}</h1>
+  <div class="segmented"><a class="btn btn-sm {{ 'btn-primary' if not status }}" href="{{ url_for('admin.games') }}">{{ _('all') }}</a>
+  {% for s in ['active', 'finished', 'aborted'] %}<a class="btn btn-sm {{ 'btn-primary' if status == s }}" href="{{ url_for('admin.games', status=s) }}">{{ _('status_' ~ s) }}</a>{% endfor %}</div></div>
+{% include "admin/_nav.html" %}
+<div class="card table-wrap"><table class="table">
+  <thead><tr><th>ID</th><th>{{ _('mode') }}</th><th>{{ _('white') }}</th><th>{{ _('black') }}</th><th>{{ _('time_control') }}</th><th>{{ _('status') }}</th><th>{{ _('result') }}</th><th>{{ _('date') }}</th></tr></thead>
+  <tbody>{% for g in pagination.items %}{% set s = g.summary() %}<tr>
+    <td><a href="{{ url_for('dashboard.game_detail', public_id=g.public_id) if g.status != 'active' else url_for('play.online_game', public_id=g.public_id) }}">{{ g.public_id[:8] }}</a></td>
+    <td>{{ _('mode_' ~ g.mode) }}</td><td>{{ s.white or '—' }}</td><td>{{ s.black or '—' }}</td><td>{{ g.time_control }}{{ ' ★' if g.rated }}</td>
+    <td>{{ _('status_' ~ g.status) }}</td><td>{{ g.result }} <small class="muted">{{ g.termination or '' }}</small></td><td class="small muted">{{ g.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>{% endfor %}</tbody></table>
+  {{ pagination_nav(pagination, 'admin.games', status=status) }}</div>
+{% endblock %}

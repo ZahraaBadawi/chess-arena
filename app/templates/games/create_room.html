@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ _('create_private_room') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ _('create_private_room') }}</h1><p class="muted">{{ _('create_room_desc') }}</p></div></div>
+<form class="card form" id="room-form" style="max-width:760px">
+  <div class="field"><b>{{ _('time_control') }}</b>
+    <div class="tc-grid">
+      {% for key, (label, initial, inc) in time_controls.items() %}
+        <input type="radio" name="time_control" id="tc-{{ loop.index }}" value="{{ key }}" {{ 'checked' if key == '10+0' }}>
+        <label for="tc-{{ loop.index }}">{{ _('unlimited') if key == 'unlimited' else key }}<small>{{ _('tc_' ~ label|lower) }}</small></label>
+      {% endfor %}
+    </div></div>
+  <div class="field"><b>{{ _('your_color') }}</b>
+    <div class="segmented"><input type="radio" name="color" id="cw" value="white"><label for="cw">{{ _('white') }}</label>
+      <input type="radio" name="color" id="cr" value="random" checked><label for="cr">{{ _('random') }}</label>
+      <input type="radio" name="color" id="cb" value="black"><label for="cb">{{ _('black') }}</label></div></div>
+  <div class="field"><b>{{ _('game_type') }}</b>
+    <div class="segmented"><input type="radio" name="rated" id="r0" value="0" checked><label for="r0">{{ _('casual') }}</label>
+      <input type="radio" name="rated" id="r1" value="1"><label for="r1">{{ _('rated') }}</label></div></div>
+  <div><button class="btn btn-primary btn-lg" type="submit">{{ icon('plus') }} {{ _('create_room') }}</button></div>
+</form>
+<div class="card" id="room-created" hidden style="max-width:760px">
+  <h3>{{ _('room_ready') }}</h3>
+  <p class="muted">{{ _('room_share_help') }}</p>
+  <div class="stat"><span class="label">{{ _('room_code') }}</span><span class="value" id="room-code" dir="ltr" style="letter-spacing:.2em"></span></div>
+  <div class="row" style="margin:1rem 0">
+    <input class="input" id="room-link" readonly dir="ltr" style="flex:1;min-width:220px" aria-label="{{ _('invite_link') }}">
+    <button class="btn" type="button" id="btn-copy-link">{{ icon('link') }} {{ _('copy_link') }}</button>
+    <button class="btn" type="button" id="btn-share-link" hidden>{{ _('share') }}</button>
+  </div>
+  <div class="searching" style="padding:.5rem"><div class="spinner"></div><p class="muted">{{ _('waiting_for_opponent') }}</p></div>
+  <button class="btn btn-danger btn-sm" type="button" id="btn-close-room">{{ _('close_room') }}</button>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/lobby.js') }}?v={{ app_version }}"></script>{% endblock %}

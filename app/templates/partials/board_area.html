@@ -1,0 +1,38 @@
+{% from "partials/icons.html" import icon %}
+{# Reusable board column: top player bar, board, bottom player bar, replay controls. #}
+{% macro board_column(avatars=False) -%}
+<div class="board-col">
+  <div class="player-bar" id="bar-top">
+    {% if avatars %}<img class="avatar" id="avatar-top" src="{{ url_for('static', filename='images/default-avatar.svg') }}" alt="">{% endif %}
+    <div>
+      <div class="name">{% if avatars %}<a id="opp-link" href="#"><span id="name-top"></span></a>{% else %}<span id="name-top"></span>{% endif %} <span class="rating" id="rating-top"></span></div>
+      <div class="captured" id="captured-top"></div>
+    </div>
+    <div class="clock hidden" id="clock-top" aria-live="off">--:--</div>
+  </div>
+  <div class="board-frame"><div id="board"></div></div>
+  <div class="player-bar" id="bar-bottom">
+    {% if avatars %}<img class="avatar" id="avatar-bottom" src="{{ url_for('static', filename='images/default-avatar.svg') }}" alt="">{% endif %}
+    <div>
+      <div class="name"><span id="name-bottom"></span> <span class="rating" id="rating-bottom"></span></div>
+      <div class="captured" id="captured-bottom"></div>
+    </div>
+    <div class="clock hidden" id="clock-bottom" aria-live="off">--:--</div>
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro replay_controls() -%}
+<div class="replay-controls">
+  <button class="btn btn-sm btn-icon" data-action="first" aria-label="{{ _('first_move') }}">{{ icon('first') }}</button>
+  <button class="btn btn-sm btn-icon" data-action="prev" aria-label="{{ _('previous_move') }}">{{ icon('prev') }}</button>
+  <button class="btn btn-sm btn-icon" data-action="next" aria-label="{{ _('next_move') }}">{{ icon('next') }}</button>
+  <button class="btn btn-sm btn-icon" data-action="last" aria-label="{{ _('last_move') }}">{{ icon('last') }}</button>
+</div>
+{%- endmacro %}
+
+{% macro board_scripts() -%}
+<script src="{{ url_for('static', filename='js/chess-core.js') }}?v={{ app_version }}"></script>
+<script src="{{ url_for('static', filename='js/board.js') }}?v={{ app_version }}"></script>
+<script src="{{ url_for('static', filename='js/game-common.js') }}?v={{ app_version }}"></script>
+{%- endmacro %}

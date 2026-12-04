@@ -1,0 +1,37 @@
+name: Build Windows desktop app
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-desktop.txt
+      - name: Fetch Socket.IO client
+        run: python scripts/fetch_vendor.py
+      - name: Build with PyInstaller
+        run: pyinstaller desktop/chess_arena.spec --noconfirm --clean
+      - name: Smoke test (the executable exists)
+        run: if (!(Test-Path dist/ChessArena/ChessArena.exe)) { exit 1 }
+        shell: pwsh
+      - name: Build installer (Inno Setup)
+        run: |
+          choco install innosetup --no-progress -y
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" desktop\installer.iss
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChessArena-windows
+          path: |
+            dist/ChessArena/
+            dist/installer/*.exe

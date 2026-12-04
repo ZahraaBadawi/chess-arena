@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ _('edit_profile') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ _('edit_profile') }}</h1></div>
+<form method="post" enctype="multipart/form-data" class="card form" style="max-width:640px">
+  {{ form.hidden_tag() }}
+  <div class="row"><img class="avatar lg" src="{{ current_user.avatar_url }}" alt="">
+    <div class="field" style="flex:1"><label for="avatar">{{ _('avatar') }}</label>
+      <input class="input" type="file" id="avatar" name="avatar" accept="image/png,image/jpeg,image/webp">
+      <small class="muted">{{ _('avatar_rules') }}</small></div></div>
+  <div class="field"><label for="display_name">{{ _('display_name') }}</label>
+    <input class="input" id="display_name" name="display_name" value="{{ form.display_name.data or '' }}" maxlength="40"></div>
+  <div class="field"><label for="country">{{ _('country') }}</label>
+    <input class="input" id="country" name="country" value="{{ form.country.data or '' }}" maxlength="60"></div>
+  <div class="field"><label for="bio">{{ _('bio') }}</label>
+    <textarea class="input" id="bio" name="bio" rows="4" maxlength="300">{{ form.bio.data or '' }}</textarea></div>
+  <div class="row"><button class="btn btn-primary" type="submit">{{ _('save') }}</button>
+    <a class="btn" href="{{ url_for('dashboard.profile', username=current_user.username) }}">{{ _('cancel') }}</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% macro games_table(games, viewer_id) -%}
+{% if games %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>{{ _('mode') }}</th><th>{{ _('white') }}</th><th>{{ _('black') }}</th><th>{{ _('result') }}</th><th>{{ _('moves') }}</th><th>{{ _('date') }}</th><th></th></tr></thead>
+  <tbody>
+  {% for g in games %}{% set s = g.summary() %}{% set r = g | result_for(viewer_id) %}
+    <tr>
+      <td><span class="tag">{{ _('mode_' ~ g.mode) }}</span>{% if g.rated %} <span class="tag gold">{{ _('rated') }}</span>{% endif %}</td>
+      <td>{{ s.white or (_('white') if g.mode == 'local' else '—') }}{% if g.white_rating_change is not none %} <small class="muted">({{ '%+d' % g.white_rating_change }})</small>{% endif %}</td>
+      <td>{{ s.black or (_('black') if g.mode == 'local' else '—') }}{% if g.black_rating_change is not none %} <small class="muted">({{ '%+d' % g.black_rating_change }})</small>{% endif %}</td>
+      <td>{% if g.status == 'active' %}<span class="tag gold">{{ _('in_progress') }}</span>{% elif r in ('win','loss','draw') %}<span class="tag {{ r }}">{{ _(r) }}</span>{% else %}<span class="tag">{{ g.result }}</span>{% endif %}
+        <small class="muted">{{ _('term_' ~ g.termination) if g.termination else '' }}</small></td>
+      <td>{{ (g.move_count + 1) // 2 }}</td>
+      <td class="muted small">{{ g.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td>{% if g.status == 'active' and g.mode == 'online' %}<a class="btn btn-sm btn-primary" href="{{ url_for('play.online_game', public_id=g.public_id) }}">{{ _('resume_game') }}</a>
+          {% else %}<a class="btn btn-sm" href="{{ url_for('dashboard.game_detail', public_id=g.public_id) }}">{{ _('view') }}</a>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="empty">{{ _('no_games_yet') }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro pagination_nav(pagination, endpoint) -%}
+{% if pagination.pages > 1 %}
+<nav class="pagination" aria-label="pagination">
+  {% if pagination.has_prev %}<a class="btn btn-sm" href="{{ url_for(endpoint, page=pagination.prev_num, **kwargs) }}">‹</a>{% endif %}
+  <span class="btn btn-sm btn-ghost">{{ pagination.page }} / {{ pagination.pages }}</span>
+  {% if pagination.has_next %}<a class="btn btn-sm" href="{{ url_for(endpoint, page=pagination.next_num, **kwargs) }}">›</a>{% endif %}
+</nav>
+{% endif %}
+{%- endmacro %}

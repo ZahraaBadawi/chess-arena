@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ _('rules_title') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ _('rules_title') }}</h1><p class="muted">{{ _('rules_intro') }}</p></div></div>
+<div class="grid grid-2">
+  <div class="card"><h3>{{ _('rules_board_title') }}</h3><p>{{ _('rules_board') }}</p></div>
+  <div class="card"><h3>{{ _('rules_goal_title') }}</h3><p>{{ _('rules_goal') }}</p></div>
+</div>
+<h2 style="margin-top:2rem">{{ _('rules_pieces_title') }}</h2>
+<div class="grid grid-3">
+  {% for p in ['K','Q','R','B','N','P'] %}
+  <div class="card row" style="align-items:flex-start">
+    <img src="{{ url_for('static', filename='pieces/' ~ ui.piece_set ~ '/w' ~ p ~ '.svg') }}" alt="" width="56" height="56">
+    <div><h3 style="margin:0">{{ _('piece_' ~ p) }}</h3><p class="muted" style="margin:0">{{ _('rules_piece_' ~ p) }}</p></div>
+  </div>
+  {% endfor %}
+</div>
+<h2 style="margin-top:2rem">{{ _('rules_special_title') }}</h2>
+<div class="grid grid-2">
+  {% for key in ['castling', 'en_passant', 'promotion', 'check'] %}
+  <div class="card"><h3>{{ _('rules_' ~ key ~ '_title') }}</h3><p>{{ _('rules_' ~ key) }}</p></div>
+  {% endfor %}
+</div>
+<h2 style="margin-top:2rem">{{ _('rules_end_title') }}</h2>
+<div class="card"><ul>
+  {% for key in ['checkmate', 'stalemate', 'insufficient', 'threefold', 'fivefold', 'fifty', 'seventyfive', 'agreement', 'resign', 'timeout'] %}
+  <li style="margin-bottom:.5rem"><b>{{ _('rules_end_' ~ key ~ '_title') }}:</b> {{ _('rules_end_' ~ key) }}</li>
+  {% endfor %}
+</ul></div>
+<h2 style="margin-top:2rem">{{ _('rules_notation_title') }}</h2>
+<div class="card"><p>{{ _('rules_notation') }}</p>
+  <ul dir="ltr"><li><b>FEN</b> — rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1</li><li><b>SAN</b> — e4, Nf3, O-O, exd5, e8=Q+</li><li><b>UCI</b> — e2e4, g1f3, e1g1, e7e8q</li><li><b>PGN</b> — [White "A"] [Black "B"] 1. e4 e5 2. Nf3 ...</li></ul></div>
+<div class="row" style="margin-top:2rem"><a class="btn btn-primary" href="{{ url_for('play.computer') }}">{{ icon('robot') }} {{ _('practice_vs_computer') }}</a></div>
+{% endblock %}

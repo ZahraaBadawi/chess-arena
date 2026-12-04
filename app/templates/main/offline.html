@@ -1,0 +1,33 @@
+{# Standalone page (no user data at all) because the PWA service worker stores it for offline use. #}
+{% from "partials/icons.html" import icon %}
+{% from "partials/board_area.html" import board_scripts with context %}
+{% set time_controls = {'unlimited': ('Unlimited', None, 0), '5+0': ('Blitz', 300, 0), '10+0': ('Rapid', 600, 0)} %}
+{% set ui = {'theme': 'luxury', 'color_mode': 'dark', 'piece_set': 'classic', 'sound_enabled': True, 'show_coordinates': True, 'show_legal_moves': True, 'auto_flip_local': False, 'reduced_motion': False} %}
+<!DOCTYPE html>
+<html lang="{{ current_lang }}" dir="{{ text_dir }}" data-theme="luxury" data-mode="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _('offline_title') }} · Chess Arena</title>
+  <link rel="icon" href="{{ url_for('static', filename='icons/favicon.ico') }}">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/board.css') }}">
+</head>
+<body>
+  <header class="navbar"><div class="container">
+    <a class="brand" href="/"><img src="{{ url_for('static', filename='images/logo.svg') }}" alt=""><span>CHESS <b>ARENA</b></span></a>
+    <div class="nav-actions"><a class="btn btn-sm" href="/">{{ _('try_reconnect') }}</a></div>
+  </div></header>
+  <main><div class="container">
+    <div class="page-head"><div><h1>{{ icon('wifi-off') }} {{ _('offline_title') }}</h1><p class="muted">{{ _('offline_desc') }}</p></div></div>
+    {% with offline=True %}{% include "games/local_board.html" %}{% endwith %}
+  </div></main>
+  <script type="application/json" id="i18n-data">{{ i18n_catalog | tojson }}</script>
+  <script type="application/json" id="ui-data">{{ ui | tojson }}</script>
+  <script type="application/json" id="page-data">{{ {'logged_in': False} | tojson }}</script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {{ board_scripts() }}
+  <script src="{{ url_for('static', filename='js/play-local.js') }}"></script>
+</body>
+</html>

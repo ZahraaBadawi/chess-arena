@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ _('achievements') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ _('achievements') }}</h1><p class="muted">{{ _('achievements_desc', unlocked=unlocked|length, total=achievements|length) }}</p></div></div>
+<div class="grid grid-3">
+  {% for a in achievements %}{% set u = unlocked.get(a.id) %}
+  <div class="card achievement {{ 'unlocked' if u }}">
+    <div class="medal">{{ icon(a.icon if a.icon in ['pawn','knight','rook','trophy','crown','star','gem','bolt','heart'] else 'trophy') }}</div>
+    <div><h3 style="margin:0">{{ a.name(current_lang) }}</h3><p class="muted small" style="margin:0">{{ a.description(current_lang) }}</p>
+      {% if u %}<span class="tag gold">{{ _('unlocked_on') }} {{ u.unlocked_at.strftime('%Y-%m-%d') }}</span>{% else %}<span class="tag">{{ _('locked') }}</span>{% endif %}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

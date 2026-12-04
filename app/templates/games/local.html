@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "partials/board_area.html" import board_scripts with context %}
+{% block title %}{{ _('mode_local') }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/board.css') }}?v={{ app_version }}">{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ _('mode_local') }}</h1><p class="muted">{{ _('mode_local_desc') }}</p></div></div>
+{% with offline=False %}{% include "games/local_board.html" %}{% endwith %}
+{% endblock %}
+{% block scripts %}{{ board_scripts() }}<script src="{{ url_for('static', filename='js/play-local.js') }}?v={{ app_version }}"></script>{% endblock %}

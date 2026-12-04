@@ -1,0 +1,6 @@
+-r requirements.txt
+# pywebview on Windows uses pythonnet (.NET). If pip cannot install it for your Python version,
+# build the desktop app with the newest Python that pythonnet supports (see README_AR.md).
+pywebview>=5.4
+# PyInstaller 6.16+ supports Python 3.14
+pyinstaller>=6.16

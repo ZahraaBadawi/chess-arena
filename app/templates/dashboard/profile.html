@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/games_table.html" import games_table with context %}
+{% block title %}{{ user.display_name }}{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:1.25rem">
+  <div class="row between">
+    <div class="row">
+      <img class="avatar lg" src="{{ user.avatar_url }}" alt="">
+      <div>
+        <h1 style="margin:0">{{ user.display_name }}</h1>
+        <div class="muted">@{{ user.username }} · <span class="status-dot {{ 'on' if user.is_online }}"></span> {{ _('online') if user.is_online else _('offline') }}
+          {% if user.role != 'player' %} · <span class="tag gold">{{ _('role_' ~ user.role) }}</span>{% endif %}
+          {% if user.is_banned %} · <span class="tag loss">{{ _('banned') }}</span>{% endif %}</div>
+        {% if user.profile and user.profile.country %}<div class="muted small">{{ user.profile.country }}</div>{% endif %}
+        <div class="muted small">{{ _('member_since') }} {{ user.created_at.strftime('%Y-%m-%d') }}</div>
+      </div>
+    </div>
+    <div class="row">
+      {% if current_user.is_authenticated and current_user.id == user.id %}
+        <a class="btn" href="{{ url_for('dashboard.edit_profile') }}">{{ icon('user') }} {{ _('edit_profile') }}</a>
+        <a class="btn" href="{{ url_for('auth.change_password_view') }}">{{ _('change_password') }}</a>
+      {% elif current_user.is_authenticated %}
+        {% if relation == 'friend' %}
+          <button class="btn" data-api="/friends/{{ user.username }}" data-method="DELETE" data-confirm="{{ _('confirm_remove_friend') }}" data-reload>{{ _('remove_friend') }}</button>
+        {% elif relation != 'blocked' %}
+          <button class="btn btn-primary" data-api="/friends/request" data-body='{{ {"username": user.username} | tojson }}' data-success="{{ _('friend_request_sent') }}">{{ icon('plus') }} {{ _('add_friend') }}</button>
+        {% endif %}
+        {% if relation == 'blocked' %}
+          <button class="btn" data-api="/users/{{ user.username }}/block" data-method="DELETE" data-reload>{{ _('unblock') }}</button>
+        {% else %}
+          <button class="btn" data-api="/users/{{ user.username }}/block" data-confirm="{{ _('confirm_block') }}" data-reload>{{ _('block') }}</button>
+        {% endif %}
+        <button class="btn btn-ghost" data-api="/users/{{ user.username }}/report" data-body='{"reason": "other"}' data-prompt="{{ _('report_help') }}" data-success="{{ _('report_sent') }}">{{ _('report') }}</button>
+      {% endif %}
+    </div>
+  </div>
+  {% if user.profile and user.profile.bio %}<p style="margin-top:1rem">{{ user.profile.bio }}</p>{% endif %}
+</div>
+
+<div class="grid grid-4">
+  {% for cat in ['bullet', 'blitz', 'rapid', 'classical'] %}{% set r = stats.ratings.get(cat) %}
+  <div class="card stat"><span class="label">{{ _('cat_' ~ cat) }}</span><span class="value">{{ r.rating if r else 1200 }}</span>
+    <span class="muted small">{{ _('games_count', count=r.games if r else 0) }} · {{ r.win_rate if r else 0 }}% {{ _('wins') }}</span></div>
+  {% endfor %}
+</div>
+
+{% if achievements %}
+<div class="card" style="margin-top:1.25rem"><h3>{{ icon('trophy') }} {{ _('achievements') }}</h3>
+  <div class="row">{% for ua in achievements %}<span class="tag gold" title="{{ ua.achievement.description(current_lang) }}">{{ ua.achievement.name(current_lang) }}</span>{% endfor %}</div></div>
+{% endif %}
+
+<div class="card" style="margin-top:1.25rem"><h3>{{ icon('file') }} {{ _('recent_games') }}</h3>
+  {{ games_table(recent | selectattr('mode', 'equalto', 'online') | list if not (current_user.is_authenticated and current_user.id == user.id) else recent, user.id) }}</div>
+{% endblock %}

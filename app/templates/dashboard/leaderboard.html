@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/games_table.html" import pagination_nav with context %}
+{% block title %}{{ _('nav_leaderboard') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ icon('trophy', 'icon') }} {{ _('nav_leaderboard') }}</h1><p class="muted">{{ _('leaderboard_desc') }}</p></div>
+  <div class="segmented">{% for c in categories %}<a class="btn btn-sm {{ 'btn-primary' if c == category }}" href="{{ url_for('dashboard.leaderboard', category=c) }}">{{ _('cat_' ~ c) }}</a>{% endfor %}</div></div>
+<div class="card">
+  {% if pagination.items %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>#</th><th>{{ _('player') }}</th><th>{{ _('rating') }}</th><th>{{ _('peak') }}</th><th>{{ _('games') }}</th><th>{{ _('wins') }}</th><th>{{ _('draws') }}</th><th>{{ _('losses') }}</th><th>{{ _('win_rate') }}</th></tr></thead>
+    <tbody>{% for r in pagination.items %}{% set rank = (pagination.page - 1) * pagination.per_page + loop.index %}
+      <tr><td>{% if rank <= 3 %}<span class="tag gold">{{ ['🥇','🥈','🥉'][rank-1] }}</span>{% else %}{{ rank }}{% endif %}</td>
+        <td><img class="avatar" src="{{ r.user.avatar_url }}" alt="" style="width:26px;height:26px"> <a href="{{ url_for('dashboard.profile', username=r.user.username) }}">{{ r.user.display_name }}</a></td>
+        <td><b>{{ r.rating }}</b></td><td>{{ r.peak_rating }}</td><td>{{ r.games }}</td><td>{{ r.wins }}</td><td>{{ r.draws }}</td><td>{{ r.losses }}</td>
+        <td>{{ r.to_dict().win_rate }}%</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {{ pagination_nav(pagination, 'dashboard.leaderboard', category=category) }}
+  {% else %}<p class="empty">{{ _('leaderboard_empty') }}</p>{% endif %}
+</div>
+{% endblock %}

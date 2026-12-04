@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ _('server_unreachable') }}{% endblock %}
+{% block content %}
+<div class="auth-wrap"><div class="card auth-card" style="text-align:center">
+  <div style="font-size:3rem;color:var(--warning)">{{ icon('wifi-off', 'icon') }}</div>
+  <h1 style="font-size:1.6rem">{{ _('server_unreachable') }}</h1>
+  <p class="muted">{{ _('server_unreachable_desc', url=server_url) }}</p>
+  <div class="row" style="justify-content:center">
+    <a class="btn btn-primary" href="{{ url_for('play.computer') }}">{{ icon('robot') }} {{ _('play_computer') }}</a>
+    <a class="btn" href="{{ url_for('play.local') }}">{{ icon('users') }} {{ _('mode_local') }}</a>
+    <a class="btn btn-ghost" href="{{ url_for('main.desktop_settings') }}">{{ _('desktop_settings') }}</a>
+  </div>
+</div></div>
+{% endblock %}

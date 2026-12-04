@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ _('mode_online') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ _('mode_online') }}</h1><p class="muted">{{ _('online_lobby_desc') }}</p></div>
+  {% if not socketio_client_available %}<div class="flash error">{{ _('socket_client_missing') }}</div>{% endif %}</div>
+<div class="grid grid-4">
+  <a class="card card-link mode-card" href="{{ url_for('play.find_match') }}"><div class="mode-icon">{{ icon('search') }}</div><h3>{{ _('find_opponent') }}</h3><p class="muted">{{ _('find_opponent_desc') }}</p></a>
+  <a class="card card-link mode-card" href="{{ url_for('play.create_room') }}"><div class="mode-icon">{{ icon('plus') }}</div><h3>{{ _('create_private_room') }}</h3><p class="muted">{{ _('create_room_desc') }}</p></a>
+  <a class="card card-link mode-card" href="{{ url_for('play.join_room') }}"><div class="mode-icon">{{ icon('link') }}</div><h3>{{ _('join_room') }}</h3><p class="muted">{{ _('join_room_desc') }}</p></a>
+  <a class="card card-link mode-card" href="{{ url_for('play.online_players') }}"><div class="mode-icon">{{ icon('users') }}</div><h3>{{ _('online_players') }}</h3><p class="muted">{{ _('online_players_desc') }}</p></a>
+</div>
+<div class="grid grid-2" style="margin-top:1.5rem">
+  <div class="card">
+    <h3>{{ icon('bell') }} {{ _('pending_challenges') }}</h3>
+    {% if invites %}<ul class="list">{% for inv in invites %}
+      <li><b>{{ inv.sender.username }}</b> <span class="tag">{{ inv.time_control }}</span> <span class="tag">{{ _('rated') if inv.rated else _('casual') }}</span>
+        <span style="margin-inline-start:auto" class="row"><button class="btn btn-sm btn-primary" data-invite-accept="{{ inv.id }}">{{ _('accept') }}</button>
+        <button class="btn btn-sm" data-invite-decline="{{ inv.id }}">{{ _('decline') }}</button></span></li>{% endfor %}</ul>
+    {% else %}<p class="empty">{{ _('no_challenges') }}</p>{% endif %}
+  </div>
+  <div class="card">
+    <h3>{{ icon('heart') }} {{ _('challenge_a_friend') }}</h3>
+    <div class="row" style="margin-bottom:.75rem">
+      <select class="input" id="challenge-tc" style="max-width:180px" aria-label="{{ _('time_control') }}">{% for key in time_controls if key != 'unlimited' %}<option value="{{ key }}" {{ 'selected' if key == '5+0' }}>{{ key }}</option>{% endfor %}</select>
+      <label class="checkbox"><input type="checkbox" id="challenge-rated"> {{ _('rated') }}</label>
+    </div>
+    {% if friends %}<ul class="list">{% for f in friends %}
+      <li><span class="status-dot {{ 'on' if f.is_online }}"></span> <a href="{{ url_for('dashboard.profile', username=f.username) }}">{{ f.display_name }}</a>
+        <button class="btn btn-sm" style="margin-inline-start:auto" data-challenge="{{ f.username }}" {{ 'disabled' if not f.is_online }}>{{ icon('knight') }} {{ _('challenge') }}</button></li>{% endfor %}</ul>
+    {% else %}<p class="empty">{{ _('no_friends_yet') }} <a href="{{ url_for('dashboard.friends') }}">{{ _('find_friends') }}</a></p>{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/lobby.js') }}?v={{ app_version }}"></script>{% endblock %}

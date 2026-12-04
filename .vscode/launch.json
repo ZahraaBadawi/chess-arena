@@ -1,0 +1,20 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Chess Arena (web)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/run.py",
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "name": "Chess Arena (desktop)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/desktop/desktop_launcher.py",
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}

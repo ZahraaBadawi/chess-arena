@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/board_area.html" import board_column, replay_controls, board_scripts with context %}
+{% set page_data = {'game_id': game.public_id} %}
+{% block title %}{{ _('online_game') }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/board.css') }}?v={{ app_version }}">{% endblock %}
+{% block content %}
+<div id="online-game">
+  <div class="conn-banner" id="conn-banner" role="alert"></div>
+  <div class="conn-banner" id="opp-banner" role="status"></div>
+  <div class="game-layout">
+    {{ board_column(avatars=True) }}
+    <aside class="side-panel">
+      <div class="row between"><span class="pill" id="tc-label"></span><span class="muted small" id="rating-change"></span></div>
+      <div class="game-status" id="status" role="status" aria-live="polite">{{ _('connecting') }}</div>
+      <div class="card" id="draw-offer" hidden style="padding:1rem">
+        <b>{{ _('draw_offered_by_opponent') }}</b>
+        <div class="row" style="margin-top:.5rem"><button class="btn btn-sm btn-primary" data-action="accept-draw">{{ _('accept') }}</button>
+          <button class="btn btn-sm" data-action="decline-draw">{{ _('decline') }}</button></div>
+      </div>
+      <div class="card" style="padding:1rem">
+        <div class="moves-list" id="moves" aria-label="{{ _('moves') }}"></div>
+        {{ replay_controls() }}
+      </div>
+      <div class="board-toolbar">
+        <button class="btn btn-sm" data-action="draw" id="btn-draw">{{ icon('handshake') }} {{ _('offer_draw') }}</button>
+        <button class="btn btn-sm" data-action="claim" id="btn-claim" hidden>{{ _('claim_draw') }}</button>
+        <button class="btn btn-sm btn-danger" data-action="resign" id="btn-resign">{{ icon('flag') }} {{ _('resign') }}</button>
+        <button class="btn btn-sm" data-action="flip">{{ icon('flip') }} {{ _('flip_board') }}</button>
+      </div>
+      <div class="card" id="after-game" hidden style="padding:1rem">
+        <div class="board-toolbar">
+          <button class="btn btn-sm btn-primary" data-action="rematch" id="btn-rematch">{{ _('rematch') }}</button>
+          <a class="btn btn-sm btn-emerald" href="{{ url_for('dashboard.analysis', public_id=game.public_id) }}">{{ icon('chart') }} {{ _('analyse_game') }}</a>
+          <a class="btn btn-sm" href="/api/v1/games/{{ game.public_id }}/pgn">{{ icon('download') }} PGN</a>
+          <a class="btn btn-sm" href="{{ url_for('play.find_match') }}">{{ _('new_opponent') }}</a>
+        </div>
+      </div>
+      <div class="card chat" style="padding:1rem">
+        <div>
+          <div class="row between"><b>{{ icon('chat') }} {{ _('chat') }}</b>
+            <span class="row"><button class="btn btn-sm btn-ghost" id="btn-mute" type="button" aria-pressed="false">{{ _('mute') }}</button>
+            <button class="btn btn-sm btn-ghost" data-action="report" type="button">{{ _('report') }}</button></span></div>
+          <div class="chat-log" id="chat-log" aria-live="polite"></div>
+        </div>
+        <form class="chat-form" id="chat-form" autocomplete="off">
+          <input class="input" id="chat-input" maxlength="200" placeholder="{{ _('chat_placeholder') }}" aria-label="{{ _('chat_placeholder') }}">
+          <button class="btn btn-sm btn-primary" type="submit">{{ _('send') }}</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{{ board_scripts() }}<script src="{{ url_for('static', filename='js/play-online.js') }}?v={{ app_version }}"></script>{% endblock %}

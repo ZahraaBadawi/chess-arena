@@ -1,0 +1,1121 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Chess Arena API",
+    "version": "1.0.0",
+    "description": "REST API v1. Real-time game events use Socket.IO (see docs/API.md)."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "session",
+        "description": "Browser session + X-CSRFToken header for POST/PUT/PATCH/DELETE"
+      },
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "security": [
+    {
+      "session": []
+    },
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Create an account (and log in)",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "username": "zahraa",
+                "email": "z@example.com",
+                "password": "Passw0rd123",
+                "language": "ar"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Log in with username or email",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "login": "zahraa",
+                "password": "Passw0rd123"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/token": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Get a Bearer token for non-browser clients",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "login": "zahraa",
+                "password": "…"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Log out",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Current user",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        }
+      }
+    },
+    "/auth/change-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Change password",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "current_password": "…",
+                "new_password": "…"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/online": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Players online now",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        }
+      }
+    },
+    "/users/search": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Search players (?q=)",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        }
+      }
+    },
+    "/users/{username}": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Public profile",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "security": [],
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/users/me": {
+      "patch": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Update profile",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "display_name": "Zahraa",
+                "bio": "…",
+                "country": "…"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/me/avatar": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Upload avatar (multipart field 'avatar')",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        }
+      }
+    },
+    "/users/{username}/block": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Block a player",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Unblock a player",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/users/{username}/report": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Report a player",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "reason": "abuse",
+                "details": "…",
+                "game_id": "…"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/friends": {
+      "get": {
+        "tags": [
+          "Friends"
+        ],
+        "summary": "My friends",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        }
+      }
+    },
+    "/friends/requests": {
+      "get": {
+        "tags": [
+          "Friends"
+        ],
+        "summary": "Incoming/outgoing requests",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        }
+      }
+    },
+    "/friends/request": {
+      "post": {
+        "tags": [
+          "Friends"
+        ],
+        "summary": "Send a friend request",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "username": "bob"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/friends/{request_id}/accept": {
+      "post": {
+        "tags": [
+          "Friends"
+        ],
+        "summary": "Accept a request",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/friends/{request_id}/decline": {
+      "post": {
+        "tags": [
+          "Friends"
+        ],
+        "summary": "Decline a request",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/friends/{username}": {
+      "delete": {
+        "tags": [
+          "Friends"
+        ],
+        "summary": "Remove a friend",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/games": {
+      "get": {
+        "tags": [
+          "Games"
+        ],
+        "summary": "My game history (paginated, ?mode=)",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        }
+      }
+    },
+    "/games/{game_id}": {
+      "get": {
+        "tags": [
+          "Games"
+        ],
+        "summary": "Game details with all moves",
+        "x-auth": "public*",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "parameters": [
+          {
+            "name": "game_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/games/{game_id}/pgn": {
+      "get": {
+        "tags": [
+          "Games"
+        ],
+        "summary": "Download PGN",
+        "x-auth": "public*",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "parameters": [
+          {
+            "name": "game_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/games/{game_id}/state": {
+      "get": {
+        "tags": [
+          "Games"
+        ],
+        "summary": "Live state of an online game (players only)",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "parameters": [
+          {
+            "name": "game_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/games/offline": {
+      "post": {
+        "tags": [
+          "Games"
+        ],
+        "summary": "Save a finished computer/local game (server replays every move)",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "mode": "computer",
+                "moves": [
+                  "e2e4",
+                  "e7e5"
+                ],
+                "player_color": "white",
+                "ai_level": "easy"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chess/move": {
+      "post": {
+        "tags": [
+          "Chess"
+        ],
+        "summary": "Validate & apply a move (python-chess)",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "history": [
+                  "e2e4"
+                ],
+                "uci": "e7e5"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chess/legal-moves": {
+      "post": {
+        "tags": [
+          "Chess"
+        ],
+        "summary": "Legal moves of a square",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "fen": "…",
+                "square": "g1"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chess/import-pgn": {
+      "post": {
+        "tags": [
+          "Chess"
+        ],
+        "summary": "Parse a PGN into positions",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "pgn": "1. e4 e5 *"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chess/status": {
+      "post": {
+        "tags": [
+          "Chess"
+        ],
+        "summary": "Check/mate/draw status of a FEN",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "fen": "…"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/engines": {
+      "get": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "Available engines and levels",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "security": []
+      }
+    },
+    "/ai/play": {
+      "post": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "Validate the player's move and get the AI reply",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "history": [],
+                "uci": "e2e4",
+                "level": "intermediate",
+                "engine": "minimax"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/hint": {
+      "post": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "Best move suggestion (disabled during online games)",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "history": [
+                  "e2e4"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/evaluate": {
+      "post": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "Evaluation breakdown (educational)",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "history": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/analyse": {
+      "post": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "Full post-game analysis",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "moves": [
+                  "e2e4",
+                  "e7e5"
+                ],
+                "engine": "minimax"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ratings/leaderboard": {
+      "get": {
+        "tags": [
+          "Ratings"
+        ],
+        "summary": "Leaderboard (?category=blitz)",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "security": []
+      }
+    },
+    "/ratings/{username}": {
+      "get": {
+        "tags": [
+          "Ratings"
+        ],
+        "summary": "Ratings of a player",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "security": [],
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/ratings/{username}/history": {
+      "get": {
+        "tags": [
+          "Ratings"
+        ],
+        "summary": "Rating history",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "security": [],
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/stats/me": {
+      "get": {
+        "tags": [
+          "Stats"
+        ],
+        "summary": "My statistics",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        }
+      }
+    },
+    "/stats/{username}": {
+      "get": {
+        "tags": [
+          "Stats"
+        ],
+        "summary": "Statistics of a player",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "security": [],
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/settings": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "My preferences",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Update preferences",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "theme": "emerald",
+                "language": "en"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "My notifications (paginated)",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        }
+      }
+    },
+    "/notifications/{note_id}/read": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Mark one as read",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        },
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/notifications/read-all": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Mark all as read",
+        "x-auth": "login",
+        "responses": {
+          "200": {
+            "description": "Success envelope {success, data, meta?}"
+          },
+          "4XX": {
+            "description": "Error envelope {success:false, error:{code,message}}"
+          }
+        }
+      }
+    }
+  }
+}

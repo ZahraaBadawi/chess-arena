@@ -1,0 +1,98 @@
+/* =====================================================================
+   Chess board & game screen
+   The board is ALWAYS left-to-right (direction: ltr) so coordinates never
+   mirror when the page language is Arabic (RTL).
+   ===================================================================== */
+.game-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 1.5rem; align-items: start; }
+@media (max-width: 1000px) { .game-layout { grid-template-columns: 1fr; } }
+.board-col { display: grid; gap: .75rem; width: min(100%, calc(100vh - 250px)); min-width: 280px; margin-inline: auto; }
+@media (max-width: 1000px) { .board-col { width: min(100%, 640px); } }
+
+.player-bar { display: flex; align-items: center; gap: .75rem; padding: .55rem .8rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
+.player-bar .name { font-weight: 800; display: flex; align-items: center; gap: .4rem; }
+.player-bar .rating { color: var(--muted); font-weight: 600; font-size: .9rem; }
+.player-bar .captured { display: flex; flex-wrap: wrap; align-items: center; min-height: 20px; direction: ltr; }
+.player-bar .captured img { width: 18px; height: 18px; margin-inline-end: -5px; }
+.player-bar .captured .adv { margin-inline-start: .55rem; font-size: .8rem; font-weight: 800; color: var(--muted); }
+.player-bar.to-move { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+
+.clock { margin-inline-start: auto; font-family: var(--font-mono); font-size: 1.45rem; font-weight: 800; padding: .3rem .8rem; border-radius: var(--radius-sm);
+  background: var(--bg-2); border: 1px solid var(--border); min-width: 104px; text-align: center; font-variant-numeric: tabular-nums; direction: ltr; }
+.clock.running { background: var(--accent); color: var(--accent-contrast); }
+.clock.low { background: var(--danger); color: #fff; animation: pulse 1s infinite; }
+.clock.hidden { visibility: hidden; }
+
+.board-frame { padding: clamp(6px, 1.4vw, 14px); border-radius: var(--radius-lg); background: var(--board-frame); box-shadow: var(--shadow), var(--glow); }
+.chessboard { direction: ltr; position: relative; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+  aspect-ratio: 1; width: 100%; border-radius: 6px; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: none; container-type: inline-size; }
+.chessboard .sq { position: relative; display: grid; place-items: center; outline: none; }
+.chessboard .sq.light { background: var(--sq-light); }
+.chessboard .sq.dark { background: var(--sq-dark); }
+[data-theme="neon"] .chessboard .sq.dark { box-shadow: inset 0 0 0 1px rgba(76, 201, 240, .08); }
+.chessboard .sq.last::before, .chessboard .sq.selected::before, .chessboard .sq.check::before, .chessboard .sq.hint::before, .chessboard .sq.premove::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; }
+.chessboard .sq.last::before { background: var(--hl-last); }
+.chessboard .sq.selected::before { background: var(--hl-select); }
+.chessboard .sq.hint::before { background: color-mix(in srgb, var(--info) 55%, transparent); animation: pulse 1.2s 3; }
+.chessboard .sq.check::before { background: radial-gradient(circle, var(--hl-check) 0%, rgba(239, 68, 68, .45) 45%, transparent 75%); animation: check-flash .6s var(--ease); }
+.chessboard .sq.legal::after { content: ""; position: absolute; width: 30%; height: 30%; border-radius: 50%; background: var(--dot); pointer-events: none; }
+.chessboard .sq.legal.capture::after { width: 92%; height: 92%; background: transparent; border: 6cqw solid var(--dot); border-width: max(4px, .8cqw); }
+.chessboard .sq.drag-over { box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--accent) 80%, #fff); }
+.chessboard .sq:focus-visible { box-shadow: inset 0 0 0 4px var(--accent); z-index: 2; }
+.chessboard .coord { position: absolute; font-size: max(9px, 1.6cqw); font-weight: 800; pointer-events: none; line-height: 1; opacity: .9; }
+.chessboard .coord.file { bottom: 3%; right: 5%; }
+.chessboard .coord.rank { top: 4%; left: 5%; }
+.chessboard .sq.light .coord { color: var(--sq-coord-light); }
+.chessboard .sq.dark .coord { color: var(--sq-coord-dark); }
+.chessboard.no-coords .coord { display: none; }
+
+.piece { position: relative; width: 100%; height: 100%; background-size: 88% 88%; background-position: center; background-repeat: no-repeat;
+  cursor: grab; z-index: 3; will-change: transform; transition: filter var(--speed); }
+.piece:active { cursor: grabbing; }
+.piece.dragging { position: fixed; z-index: 100; pointer-events: none; transform: translate(-50%, -50%) scale(1.12); filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .45)); }
+.piece.ghost { opacity: .35; }
+.piece.captured-fx { animation: capture-fx .35s var(--ease) forwards; position: absolute; inset: 0; pointer-events: none; }
+.chessboard.locked .piece { cursor: default; }
+.piece.win-fx { animation: win-bounce 1s var(--ease) 2; }
+
+.promotion-picker { position: absolute; z-index: 120; display: flex; flex-direction: column; background: var(--bg-2); border-radius: 10px; box-shadow: var(--shadow), var(--glow);
+  overflow: hidden; border: 1px solid var(--border); animation: pop .15s var(--ease); }
+.promotion-picker button { width: var(--sq-size, 60px); height: var(--sq-size, 60px); border: 0; background: transparent center/85% no-repeat; cursor: pointer; }
+.promotion-picker button:hover, .promotion-picker button:focus-visible { background-color: var(--surface-2); outline: none; }
+.promotion-picker .cancel { height: 32px; font-size: 1rem; color: var(--muted); background: var(--surface); }
+
+.board-toolbar { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; }
+.game-status { padding: .7rem 1rem; border-radius: var(--radius); text-align: center; font-weight: 800; background: var(--surface-2); border: 1px solid var(--border); }
+.game-status.over { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 35%, transparent), transparent); border-color: var(--accent); }
+.game-status.check { border-color: var(--danger); color: var(--danger); }
+
+.side-panel { display: grid; gap: 1rem; }
+.moves-list { max-height: 330px; overflow-y: auto; display: grid; grid-template-columns: 42px 1fr 1fr; align-content: start; font-family: var(--font-mono); font-size: .92rem; direction: ltr; }
+.moves-list .num { color: var(--muted); padding: .3rem .4rem; text-align: end; }
+.moves-list .mv { padding: .3rem .5rem; border-radius: 6px; cursor: pointer; }
+.moves-list .mv:hover { background: var(--surface-2); }
+.moves-list .mv.current { background: var(--accent); color: var(--accent-contrast); font-weight: 800; }
+.moves-list .mv.blunder { color: var(--danger); } .moves-list .mv.mistake { color: var(--warning); } .moves-list .mv.inaccuracy { color: var(--info); }
+.moves-list .mv.current.blunder, .moves-list .mv.current.mistake, .moves-list .mv.current.inaccuracy { color: var(--accent-contrast); }
+.replay-controls { display: flex; justify-content: center; gap: .35rem; direction: ltr; }
+
+.eval-bar { height: 12px; border-radius: 6px; background: #222; overflow: hidden; direction: ltr; border: 1px solid var(--border); }
+.eval-bar > span { display: block; height: 100%; background: #f2f2f2; transition: width .4s var(--ease); }
+
+.chat { display: grid; grid-template-rows: 1fr auto; height: 280px; }
+.chat-log { overflow-y: auto; display: grid; align-content: start; gap: .35rem; padding-inline-end: .25rem; font-size: .92rem; }
+.chat-log .msg { padding: .35rem .6rem; border-radius: 10px; background: var(--surface-2); word-break: break-word; }
+.chat-log .msg b { color: var(--accent); margin-inline-end: .35rem; }
+.chat-log .msg.mine { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.chat-log .msg.system { background: transparent; color: var(--muted); font-style: italic; text-align: center; }
+.chat-form { display: flex; gap: .4rem; margin-top: .5rem; }
+.conn-banner { padding: .5rem .8rem; border-radius: var(--radius-sm); font-weight: 700; text-align: center; display: none; }
+.conn-banner.show { display: block; background: color-mix(in srgb, var(--warning) 25%, transparent); border: 1px solid var(--warning); }
+
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 300; overflow: hidden; }
+.confetti i { position: absolute; top: -10px; width: 9px; height: 14px; border-radius: 2px; animation: confetti-fall 2.6s linear forwards; }
+
+@keyframes capture-fx { to { transform: scale(1.6) rotate(25deg); opacity: 0; filter: blur(2px); } }
+@keyframes check-flash { from { opacity: 0; transform: scale(.6); } }
+@keyframes win-bounce { 30% { transform: translateY(-18%) scale(1.08); } 60% { transform: translateY(0); } }
+@keyframes confetti-fall { to { transform: translateY(105vh) rotate(720deg); } }

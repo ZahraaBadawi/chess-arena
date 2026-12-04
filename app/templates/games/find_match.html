@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ _('find_opponent') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ _('find_opponent') }}</h1><p class="muted">{{ _('find_opponent_desc') }}</p></div></div>
+<form class="card form" id="find-form" style="max-width:760px">
+  <div class="field"><b>{{ _('time_control') }}</b>
+    <div class="tc-grid">
+      {% for key, (label, initial, inc) in time_controls.items() if key != 'unlimited' %}
+        <input type="radio" name="time_control" id="tc-{{ loop.index }}" value="{{ key }}" {{ 'checked' if key == '5+0' }}>
+        <label for="tc-{{ loop.index }}">{{ key }}<small>{{ _('tc_' ~ label|lower) }}</small></label>
+      {% endfor %}
+    </div></div>
+  <div class="field"><b>{{ _('game_type') }}</b>
+    <div class="segmented"><input type="radio" name="rated" id="r1" value="1" checked><label for="r1">{{ _('rated') }}</label>
+      <input type="radio" name="rated" id="r0" value="0"><label for="r0">{{ _('casual') }}</label></div></div>
+  <div><button class="btn btn-primary btn-lg" type="submit">{{ icon('search') }} {{ _('search_opponent') }}</button></div>
+</form>
+<div class="card searching" id="searching" hidden style="max-width:760px">
+  <div class="radar" aria-hidden="true"></div>
+  <h3>{{ _('searching_opponent') }}</h3>
+  <p class="muted">{{ _('waiting_time') }}: <b id="search-time">0s</b> · {{ _('players_in_queue') }}: <b id="queue-size">1</b></p>
+  <button class="btn" type="button" id="btn-cancel-search">{{ _('cancel') }}</button>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/lobby.js') }}?v={{ app_version }}"></script>{% endblock %}

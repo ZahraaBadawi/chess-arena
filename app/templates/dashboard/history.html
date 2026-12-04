@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "partials/games_table.html" import games_table, pagination_nav with context %}
+{% block title %}{{ _('game_history') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ _('game_history') }}</h1><p class="muted">{{ _('history_desc') }}</p></div>
+  <div class="segmented">
+    <a class="btn btn-sm {{ 'btn-primary' if not mode }}" href="{{ url_for('dashboard.history') }}">{{ _('all') }}</a>
+    {% for m in ['online', 'computer', 'local'] %}<a class="btn btn-sm {{ 'btn-primary' if mode == m }}" href="{{ url_for('dashboard.history', mode=m) }}">{{ _('mode_' ~ m) }}</a>{% endfor %}
+  </div></div>
+<div class="card">{{ games_table(pagination.items, current_user.id) }}{{ pagination_nav(pagination, 'dashboard.history', mode=mode) }}</div>
+{% endblock %}

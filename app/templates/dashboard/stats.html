@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ _('statistics') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ _('statistics') }}</h1><p class="muted">{{ _('stats_desc') }}</p></div></div>
+<div class="grid grid-4">
+  <div class="card stat"><span class="label">{{ _('online_games') }}</span><span class="value">{{ stats.online.games }}</span></div>
+  <div class="card stat"><span class="label">{{ _('win_rate') }}</span><span class="value">{{ stats.online.win_rate }}%</span></div>
+  <div class="card stat"><span class="label">{{ _('best_rating') }}</span><span class="value">{{ stats.best_rating }}</span></div>
+  <div class="card stat"><span class="label">{{ _('vs_computer') }}</span><span class="value">{{ stats.computer_games }}</span><span class="muted small">{{ _('local_games') }}: {{ stats.local_games }}</span></div>
+</div>
+<div class="card" style="margin-top:1.25rem">
+  <h3>{{ _('results') }}</h3>
+  {% set total = stats.online.games or 1 %}
+  <div style="display:flex;height:22px;border-radius:11px;overflow:hidden;background:var(--surface-2)" role="img" aria-label="{{ _('results') }}">
+    <span style="width:{{ 100 * stats.online.wins / total }}%;background:var(--success)" title="{{ _('wins') }}"></span>
+    <span style="width:{{ 100 * stats.online.draws / total }}%;background:var(--info)" title="{{ _('draws') }}"></span>
+    <span style="width:{{ 100 * stats.online.losses / total }}%;background:var(--danger)" title="{{ _('losses') }}"></span>
+  </div>
+  <p class="muted small" style="margin-top:.5rem">{{ _('wins') }} {{ stats.online.wins }} · {{ _('draws') }} {{ stats.online.draws }} · {{ _('losses') }} {{ stats.online.losses }}</p>
+</div>
+<div class="grid grid-2" style="margin-top:1.25rem">
+  {% for cat in ['bullet', 'blitz', 'rapid', 'classical'] %}{% set r = stats.ratings.get(cat) %}
+  <div class="card"><div class="row between"><h3>{{ _('cat_' ~ cat) }}</h3><span class="tag gold">{{ r.rating if r else 1200 }}</span></div>
+    <div class="chart" data-chart="line" data-source="rating-data" data-key="rating" data-filter="{{ cat }}" data-empty="{{ _('no_rated_games') }}" aria-label="{{ _('rating_progress') }} {{ cat }}"></div>
+    {% if r %}<p class="muted small">{{ _('games') }} {{ r.games }} · {{ _('wins') }} {{ r.wins }} · {{ _('draws') }} {{ r.draws }} · {{ _('losses') }} {{ r.losses }} · {{ _('peak') }} {{ r.peak }}</p>{% endif %}</div>
+  {% endfor %}
+</div>
+<script type="application/json" id="rating-data">{{ stats.history | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/charts.js') }}?v={{ app_version }}"></script>{% endblock %}

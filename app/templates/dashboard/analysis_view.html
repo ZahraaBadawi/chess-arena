@@ -1,0 +1,40 @@
+{% from "partials/icons.html" import icon %}
+{% from "partials/board_area.html" import replay_controls with context %}
+{# Shared by game detail & analysis pages #}
+<div id="analysis">
+  <div class="game-layout">
+    <div class="board-col">
+      <div class="board-frame"><div id="board"></div></div>
+      <div class="eval-bar" title="{{ _('evaluation') }}"><span id="eval-fill" style="width:50%"></span></div>
+      <div class="muted small" id="move-note" aria-live="polite"></div>
+    </div>
+    <aside class="side-panel">
+      <div class="game-status" id="status" role="status"></div>
+      <div class="card" style="padding:1rem">
+        <div class="moves-list" id="moves" aria-label="{{ _('moves') }}"></div>
+        {{ replay_controls() }}
+        <div class="board-toolbar" style="margin-top:.6rem">
+          <button class="btn btn-sm" data-action="play">{{ _('autoplay') }}</button>
+          <button class="btn btn-sm" data-action="flip">{{ icon('flip') }} {{ _('flip_board') }}</button>
+          <button class="btn btn-sm" data-action="export">{{ icon('download') }} PGN</button>
+        </div>
+      </div>
+      <div class="card" style="padding:1rem">
+        <h3>{{ icon('chart') }} {{ _('engine_analysis') }}</h3>
+        <div class="row"><select class="input" id="engine" style="width:auto" aria-label="{{ _('ai_engine') }}"><option value="minimax">{{ _('engine_minimax') }}</option><option value="stockfish">Stockfish</option></select>
+          <button class="btn btn-emerald" data-action="run" id="btn-run">{{ _('run_analysis') }}</button></div>
+        <div id="analysis-loading" class="row muted small" hidden style="margin-top:.6rem"><span class="spinner" style="width:16px;height:16px;border-width:2px"></span> {{ _('analysing') }}</div>
+        <div id="analysis-result" hidden style="margin-top:.8rem">
+          <p class="small"><b>{{ _('white') }}:</b> <span id="sum-white"></span></p>
+          <p class="small"><b>{{ _('black') }}:</b> <span id="sum-black"></span></p>
+          <div class="chart" id="eval-chart" style="height:160px"></div>
+          <p class="muted small">{{ _('engine') }}: <span id="analysis-engine"></span></p>
+        </div>
+      </div>
+      <div class="card" style="padding:1rem">
+        <label class="small muted" for="fen">FEN</label>
+        <input class="input" id="fen" readonly dir="ltr" style="font-family:var(--font-mono);font-size:.8rem">
+      </div>
+    </aside>
+  </div>
+</div>

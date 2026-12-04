@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ _('desktop_settings') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ icon('monitor') }} {{ _('desktop_settings') }}</h1><p class="muted">{{ _('desktop_settings_desc') }}</p></div></div>
+{% if message %}<div class="flash {{ 'success' if message == 'saved' else 'error' }}">{{ _(message) }}</div>{% endif %}
+<div class="grid grid-2">
+  <form method="post" class="card form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="server_url">{{ _('central_server_url') }}</label>
+      <input class="input" id="server_url" name="server_url" dir="ltr" value="{{ settings.get('server_url', default_url) }}" placeholder="https://chess.example.com">
+      <small class="muted">{{ _('central_server_help') }}</small></div>
+    <button class="btn btn-primary" type="submit">{{ _('save') }}</button>
+  </form>
+  <div class="card">
+    <h3>{{ _('modes') }}</h3>
+    <p><b>{{ _('offline_mode') }}:</b> {{ _('offline_mode_desc') }}</p>
+    <p><b>{{ _('online_mode') }}:</b> {{ _('online_mode_desc') }}</p>
+    <a class="btn btn-emerald" href="{{ url_for('main.desktop_go_online') }}">{{ icon('globe') }} {{ _('connect_online') }}</a>
+  </div>
+</div>
+{% endblock %}

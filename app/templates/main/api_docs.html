@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}API v1{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>REST API v1</h1><p class="muted">{{ _('api_docs_desc') }}</p></div>
+  <a class="btn" href="{{ url_for('static', filename='openapi.json') }}" download>OpenAPI (JSON)</a></div>
+<div class="card" dir="ltr">
+  <p class="muted">Base URL: <code>/api/v1</code> · Auth: session cookie + <code>X-CSRFToken</code>, or <code>Authorization: Bearer &lt;token&gt;</code></p>
+  <div id="api-list"><div class="skeleton" style="height:2rem"></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/api-docs.js') }}?v={{ app_version }}"></script>{% endblock %}

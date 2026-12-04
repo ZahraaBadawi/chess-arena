@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ _('join_room') }}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <form class="card auth-card form" id="join-form" data-autojoin="{{ '1' if code else '0' }}">
+    <h1 style="font-size:1.6rem">{{ icon('link') }} {{ _('join_room') }}</h1>
+    <p class="muted">{{ _('join_room_desc') }}</p>
+    <div class="field"><label for="code">{{ _('room_code') }}</label>
+      <input class="input" id="code" name="code" value="{{ code }}" maxlength="8" autocomplete="off" dir="ltr" required style="text-transform:uppercase;letter-spacing:.2em;font-size:1.3rem;text-align:center"></div>
+    <button class="btn btn-primary btn-lg" type="submit">{{ _('join') }}</button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/lobby.js') }}?v={{ app_version }}"></script>{% endblock %}

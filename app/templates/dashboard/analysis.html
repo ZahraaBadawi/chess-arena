@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/board_area.html" import board_scripts with context %}
+{% if game %}{% set page_data = {'game': {'id': game.public_id, 'initial_fen': game.initial_fen, 'moves': game.moves | map(attribute='uci') | list}} %}{% endif %}
+{% block title %}{{ _('game_analysis') }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/board.css') }}?v={{ app_version }}">{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ _('game_analysis') }}</h1><p class="muted">{{ _('analysis_desc') }}</p></div></div>
+{% include "dashboard/analysis_view.html" %}
+<form class="card form" id="pgn-form" style="margin-top:1.25rem">
+  <h3>{{ icon('file') }} {{ _('import_pgn') }}</h3>
+  <textarea class="input" rows="5" dir="ltr" placeholder='[Event "..."]&#10;1. e4 e5 2. Nf3 Nc6 ...' aria-label="PGN" maxlength="100000"></textarea>
+  <div><button class="btn" type="submit">{{ _('import') }}</button></div>
+</form>
+{% endblock %}
+{% block scripts %}{{ board_scripts() }}<script src="{{ url_for('static', filename='js/charts.js') }}?v={{ app_version }}"></script><script src="{{ url_for('static', filename='js/analysis.js') }}?v={{ app_version }}"></script>{% endblock %}

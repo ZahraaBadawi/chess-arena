@@ -1,0 +1,10 @@
+<nav class="segmented" style="margin-bottom:1.25rem" aria-label="admin">
+  <a class="btn btn-sm {{ 'btn-primary' if request.endpoint == 'admin.index' }}" href="{{ url_for('admin.index') }}">{{ _('overview') }}</a>
+  <a class="btn btn-sm {{ 'btn-primary' if request.endpoint == 'admin.users' }}" href="{{ url_for('admin.users') }}">{{ _('users') }}</a>
+  <a class="btn btn-sm {{ 'btn-primary' if request.endpoint == 'admin.reports' }}" href="{{ url_for('admin.reports') }}">{{ _('reports') }}</a>
+  <a class="btn btn-sm {{ 'btn-primary' if request.endpoint == 'admin.games' }}" href="{{ url_for('admin.games') }}">{{ _('games') }}</a>
+  {% if current_user.is_admin %}
+  <a class="btn btn-sm {{ 'btn-primary' if request.endpoint == 'admin.achievements' }}" href="{{ url_for('admin.achievements') }}">{{ _('achievements') }}</a>
+  <a class="btn btn-sm {{ 'btn-primary' if request.endpoint == 'admin.audit_log' }}" href="{{ url_for('admin.audit_log') }}">{{ _('audit_log') }}</a>
+  {% endif %}
+</nav>

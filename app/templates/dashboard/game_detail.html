@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/board_area.html" import board_scripts with context %}
+{% set page_data = {'game': {'id': game.public_id, 'initial_fen': game.initial_fen, 'moves': game.moves | map(attribute='uci') | list}} %}
+{% block title %}{{ _('game_details') }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/board.css') }}?v={{ app_version }}">{% endblock %}
+{% block content %}
+{% set s = game.summary() %}
+<div class="page-head">
+  <div><h1>{{ s.white or _('white') }} ⚔ {{ s.black or _('black') }}</h1>
+    <p class="muted"><span class="tag">{{ _('mode_' ~ game.mode) }}</span> <span class="tag">{{ _('unlimited') if game.time_control == 'unlimited' else game.time_control }}</span>
+      {% if game.rated %}<span class="tag gold">{{ _('rated') }}</span>{% endif %}
+      · <b>{{ game.result }}</b> {{ _('term_' ~ game.termination) if game.termination else '' }} · {{ game.created_at.strftime('%Y-%m-%d %H:%M') }}
+      {% if game.white_rating_change is not none %} · {{ _('rating_change') }}: {{ '%+d' % game.white_rating_change }} / {{ '%+d' % game.black_rating_change }}{% endif %}</p></div>
+  <div class="row"><a class="btn" href="/api/v1/games/{{ game.public_id }}/pgn">{{ icon('download') }} PGN</a>
+    {% if current_user.is_authenticated and current_user.is_moderator and game.mode == 'online' %}<a class="btn btn-ghost" href="{{ url_for('admin.chat_log', game_id=game.id) }}">{{ _('chat_log') }}</a>{% endif %}</div>
+</div>
+{% include "dashboard/analysis_view.html" %}
+{% endblock %}
+{% block scripts %}{{ board_scripts() }}<script src="{{ url_for('static', filename='js/charts.js') }}?v={{ app_version }}"></script><script src="{{ url_for('static', filename='js/analysis.js') }}?v={{ app_version }}"></script>{% endblock %}

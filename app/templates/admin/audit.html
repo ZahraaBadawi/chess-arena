@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "partials/games_table.html" import pagination_nav with context %}
+{% block title %}{{ _('audit_log') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ _('audit_log') }}</h1></div>
+{% include "admin/_nav.html" %}
+<div class="card table-wrap"><table class="table">
+  <thead><tr><th>{{ _('date') }}</th><th>{{ _('actor') }}</th><th>{{ _('action') }}</th><th>{{ _('target') }}</th><th>{{ _('details') }}</th><th>IP</th></tr></thead>
+  <tbody>{% for a in pagination.items %}<tr><td class="small muted">{{ a.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ a.actor.username if a.actor else '—' }}</td>
+    <td><code>{{ a.action }}</code></td><td>{{ a.target_type or '' }} {{ a.target_id or '' }}</td><td style="white-space:normal">{{ a.details or '' }}</td><td class="small muted">{{ a.ip_address or '' }}</td></tr>
+  {% else %}<tr><td colspan="6" class="empty">—</td></tr>{% endfor %}</tbody></table>
+  {{ pagination_nav(pagination, 'admin.audit_log') }}</div>
+{% endblock %}

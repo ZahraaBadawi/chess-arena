@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ _('achievements') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ _('manage_achievements') }}</h1></div>
+{% include "admin/_nav.html" %}
+<div class="grid grid-2">
+  <div class="card table-wrap"><table class="table">
+    <thead><tr><th>{{ _('code') }}</th><th>{{ _('name') }}</th><th>{{ _('condition') }}</th><th>{{ _('status') }}</th><th></th></tr></thead>
+    <tbody>{% for a in achievements %}<tr><td><code>{{ a.code }}</code></td><td>{{ a.name(current_lang) }}</td><td>{{ a.condition_type }} ≥ {{ a.threshold }}</td>
+      <td>{{ _('active') if a.is_active else _('disabled') }}</td>
+      <td><form method="post" action="{{ url_for('admin.toggle_achievement', ach_id=a.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm">{{ _('disable') if a.is_active else _('enable') }}</button></form></td></tr>{% endfor %}</tbody></table></div>
+  <form method="post" class="card form">
+    <h3>{{ _('new_achievement') }}</h3>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label>{{ _('code') }}</label><input class="input" name="code" required maxlength="40" dir="ltr" pattern="[a-z0-9_]+"></div>
+    <div class="field"><label>{{ _('name') }} (AR)</label><input class="input" name="name_ar" required maxlength="80"></div>
+    <div class="field"><label>{{ _('name') }} (EN)</label><input class="input" name="name_en" required maxlength="80" dir="ltr"></div>
+    <div class="field"><label>{{ _('description') }} (AR)</label><input class="input" name="description_ar" maxlength="200"></div>
+    <div class="field"><label>{{ _('description') }} (EN)</label><input class="input" name="description_en" maxlength="200" dir="ltr"></div>
+    <div class="field"><label>{{ _('condition') }}</label><select class="input" name="condition_type">{% for c in ['games_played', 'wins', 'rating', 'ai_win', 'friends'] %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select></div>
+    <div class="field"><label>{{ _('threshold') }}</label><input class="input" type="number" name="threshold" min="1" value="1"></div>
+    <div class="field"><label>{{ _('icon') }}</label><select class="input" name="icon">{% for i in ['trophy','crown','star','gem','bolt','heart','pawn','knight','rook'] %}<option>{{ i }}</option>{% endfor %}</select></div>
+    <button class="btn btn-primary" type="submit">{{ _('create') }}</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ _('download_desktop') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ icon('monitor') }} {{ _('download_desktop') }}</h1><p class="muted">{{ _('download_desc') }}</p></div></div>
+<div class="grid grid-2">
+  <div class="card">
+    <h3>{{ _('desktop_app') }} (Windows)</h3>
+    <ul><li>{{ _('desktop_feat_1') }}</li><li>{{ _('desktop_feat_2') }}</li><li>{{ _('desktop_feat_3') }}</li><li>{{ _('desktop_feat_4') }}</li></ul>
+    <p class="muted small">{{ _('desktop_build_note') }}</p>
+    <pre class="card" style="padding:.8rem;overflow-x:auto" dir="ltr">setup.bat
+build_exe.bat
+dist\ChessArena\ChessArena.exe</pre>
+    {% if config.DESKTOP_DOWNLOAD_URL %}<a class="btn btn-primary" href="{{ config.DESKTOP_DOWNLOAD_URL }}" rel="noopener">{{ icon('download') }} {{ _('download_installer') }}</a>
+    {% else %}<p class="flash info">{{ _('no_installer_published') }}</p>{% endif %}
+  </div>
+  <div class="card">
+    <h3>{{ _('pwa_app') }}</h3>
+    <p>{{ _('pwa_desc') }}</p>
+    <div class="flash info">{{ _('pwa_vs_desktop') }}</div>
+    <button class="btn" data-install-pwa hidden>{{ icon('download') }} {{ _('install_app') }}</button>
+    <p class="muted small">{{ _('pwa_manual_install') }}</p>
+  </div>
+</div>
+{% endblock %}

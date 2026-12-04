@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/board_area.html" import board_scripts with context %}
+{% block title %}{{ _('home') }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/board.css') }}?v={{ app_version }}">{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="pill live">{{ _('players_online', count=stats.online) }}</span>
+    <h1 style="margin-top:1rem">{{ _('hero_title_1') }} <span class="gold">{{ _('hero_title_2') }}</span></h1>
+    <p class="lead">{{ _('hero_lead') }}</p>
+    <div class="row" style="margin:1.5rem 0">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('play.modes') }}">{{ icon('play') }} {{ _('play_now') }}</a>
+      <a class="btn btn-lg" href="{{ url_for('play.computer') }}">{{ icon('robot') }} {{ _('play_computer') }}</a>
+    </div>
+    <div class="row muted small">
+      <span>♞ {{ stats.players }} {{ _('registered_players') }}</span>
+      <span>· ♜ {{ stats.games }} {{ _('games_played') }}</span>
+    </div>
+  </div>
+  <div class="hero-board"><div id="hero-board"></div></div>
+</section>
+
+<section class="grid grid-4" style="margin-top:2rem">
+  <a class="card card-link mode-card" href="{{ url_for('play.computer') }}"><div class="mode-icon">{{ icon('robot') }}</div><h3>{{ _('mode_computer') }}</h3><p class="muted">{{ _('mode_computer_desc') }}</p></a>
+  <a class="card card-link mode-card" href="{{ url_for('play.local') }}"><div class="mode-icon">{{ icon('users') }}</div><h3>{{ _('mode_local') }}</h3><p class="muted">{{ _('mode_local_desc') }}</p></a>
+  <a class="card card-link mode-card" href="{{ url_for('play.online') }}"><div class="mode-icon">{{ icon('globe') }}</div><h3>{{ _('mode_online') }}</h3><p class="muted">{{ _('mode_online_desc') }}</p></a>
+  <a class="card card-link mode-card" href="{{ url_for('main.rules') }}"><div class="mode-icon">{{ icon('book') }}</div><h3>{{ _('mode_learn') }}</h3><p class="muted">{{ _('mode_learn_desc') }}</p></a>
+</section>
+
+<section class="grid grid-3" style="margin-top:3rem">
+  <div class="feature"><div class="fi">{{ icon('shield') }}</div><div><h3>{{ _('feat_server_title') }}</h3><p class="muted">{{ _('feat_server_desc') }}</p></div></div>
+  <div class="feature"><div class="fi">{{ icon('bolt') }}</div><div><h3>{{ _('feat_ai_title') }}</h3><p class="muted">{{ _('feat_ai_desc') }}</p></div></div>
+  <div class="feature"><div class="fi">{{ icon('monitor') }}</div><div><h3>{{ _('feat_desktop_title') }}</h3><p class="muted">{{ _('feat_desktop_desc') }}</p></div></div>
+  <div class="feature"><div class="fi">{{ icon('trophy') }}</div><div><h3>{{ _('feat_elo_title') }}</h3><p class="muted">{{ _('feat_elo_desc') }}</p></div></div>
+  <div class="feature"><div class="fi">{{ icon('lang') }}</div><div><h3>{{ _('feat_lang_title') }}</h3><p class="muted">{{ _('feat_lang_desc') }}</p></div></div>
+  <div class="feature"><div class="fi">{{ icon('book') }}</div><div><h3>{{ _('feat_edu_title') }}</h3><p class="muted">{{ _('feat_edu_desc') }}</p></div></div>
+</section>
+{% endblock %}
+{% block scripts %}{{ board_scripts() }}<script src="{{ url_for('static', filename='js/landing.js') }}?v={{ app_version }}"></script>{% endblock %}

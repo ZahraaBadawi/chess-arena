@@ -1,0 +1,23 @@
+{
+  "name": "Chess Arena",
+  "short_name": "Chess Arena",
+  "description": "Learn, Play, Compete & Build — منصة شطرنج احترافية",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0c0f",
+  "theme_color": "#0b0c0f",
+  "lang": "ar",
+  "dir": "auto",
+  "categories": ["games", "education"],
+  "icons": [
+    {"src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/static/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Play vs Computer", "url": "/play/computer", "icons": [{"src": "/static/icons/icon-96.png", "sizes": "96x96"}]},
+    {"name": "Local game", "url": "/play/local", "icons": [{"src": "/static/icons/icon-96.png", "sizes": "96x96"}]}
+  ]
+}

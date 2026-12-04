@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/games_table.html" import games_table with context %}
+{% block title %}{{ _('dashboard') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="row"><img class="avatar lg" src="{{ current_user.avatar_url }}" alt="">
+    <div><h1 style="margin:0">{{ _('hello_user', name=current_user.display_name) }}</h1><p class="muted">{{ _('dashboard_subtitle') }}</p></div></div>
+  <div class="row"><a class="btn btn-primary" href="{{ url_for('play.find_match') }}">{{ icon('search') }} {{ _('find_opponent') }}</a>
+    <a class="btn" href="{{ url_for('play.computer') }}">{{ icon('robot') }} {{ _('play_computer') }}</a></div>
+</div>
+
+{% if active %}
+<div class="card" style="margin-bottom:1.25rem;border-color:var(--accent)">
+  <h3>{{ icon('clock') }} {{ _('active_games') }}</h3>
+  <ul class="list">{% for g in active %}<li>{{ g.white.username }} ⚔ {{ g.black.username }} <span class="tag">{{ g.time_control }}</span>
+    <a class="btn btn-sm btn-primary" style="margin-inline-start:auto" href="{{ url_for('play.online_game', public_id=g.public_id) }}">{{ _('resume_game') }}</a></li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<div class="grid grid-4">
+  {% for cat in ['bullet', 'blitz', 'rapid', 'classical'] %}{% set r = stats.ratings.get(cat) %}
+  <div class="card stat"><span class="label">{{ _('cat_' ~ cat) }}</span><span class="value">{{ r.rating if r else 1200 }}</span>
+    <span class="muted small">{{ _('games_count', count=r.games if r else 0) }} · {{ _('peak') }} {{ r.peak if r else 1200 }}</span></div>
+  {% endfor %}
+</div>
+
+<div class="grid grid-4" style="margin-top:1.25rem">
+  <div class="card stat"><span class="label">{{ _('online_games') }}</span><span class="value">{{ stats.online.games }}</span></div>
+  <div class="card stat"><span class="label">{{ _('wins') }}</span><span class="value" style="color:var(--success)">{{ stats.online.wins }}</span></div>
+  <div class="card stat"><span class="label">{{ _('losses') }}</span><span class="value" style="color:var(--danger)">{{ stats.online.losses }}</span></div>
+  <div class="card stat"><span class="label">{{ _('win_rate') }}</span><span class="value">{{ stats.online.win_rate }}%</span></div>
+</div>
+
+<div class="grid grid-2" style="margin-top:1.25rem">
+  <div class="card"><h3>{{ icon('chart') }} {{ _('rating_progress') }}</h3>
+    <div class="chart" data-chart="line" data-source="rating-data" data-key="rating" data-filter="blitz" data-empty="{{ _('no_rated_games') }}" aria-label="{{ _('rating_progress') }}"></div>
+    <p class="muted small">{{ _('cat_blitz') }} · <a href="{{ url_for('dashboard.stats') }}">{{ _('all_statistics') }}</a></p></div>
+  <div class="card"><h3>{{ icon('users') }} {{ _('friends') }}</h3>
+    {% if friends %}<ul class="list">{% for f in friends %}<li><span class="status-dot {{ 'on' if f.is_online }}"></span><a href="{{ url_for('dashboard.profile', username=f.username) }}">{{ f.display_name }}</a></li>{% endfor %}</ul>
+    {% else %}<p class="empty">{{ _('no_friends_yet') }}</p>{% endif %}
+    <a class="btn btn-sm" href="{{ url_for('dashboard.friends') }}">{{ _('manage_friends') }}</a></div>
+</div>
+
+<div class="card" style="margin-top:1.25rem">
+  <div class="row between"><h3>{{ icon('file') }} {{ _('recent_games') }}</h3><a href="{{ url_for('dashboard.history') }}">{{ _('view_all') }}</a></div>
+  {{ games_table(recent, current_user.id) }}
+</div>
+<script type="application/json" id="rating-data">{{ stats.history | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/charts.js') }}?v={{ app_version }}"></script>{% endblock %}

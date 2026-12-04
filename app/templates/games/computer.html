@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/board_area.html" import board_column, replay_controls, board_scripts with context %}
+{% block title %}{{ _('mode_computer') }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/board.css') }}?v={{ app_version }}">{% endblock %}
+{% block content %}
+<div id="computer-game">
+  <section id="setup">
+    <div class="page-head"><div><h1>{{ _('mode_computer') }}</h1><p class="muted">{{ _('mode_computer_desc') }}</p></div></div>
+    <div class="card" id="resume-box" hidden style="margin-bottom:1rem">
+      <div class="row between"><div><b>{{ _('saved_game_found') }}</b><div class="muted small">{{ _('saved_game_desc') }}</div></div>
+        <div class="row"><button class="btn btn-primary" id="btn-resume-saved" type="button">{{ _('continue_game') }}</button>
+          <button class="btn" id="btn-discard-saved" type="button">{{ _('discard') }}</button></div></div>
+    </div>
+    <form class="card form" id="setup-form" style="max-width:720px">
+      <div class="field"><span class="label"><b>{{ _('your_color') }}</b></span>
+        <div class="segmented" role="radiogroup">
+          <input type="radio" name="color" id="c-white" value="white" checked><label for="c-white">♔ {{ _('white') }}</label>
+          <input type="radio" name="color" id="c-random" value="random"><label for="c-random">🎲 {{ _('random') }}</label>
+          <input type="radio" name="color" id="c-black" value="black"><label for="c-black">♚ {{ _('black') }}</label>
+        </div></div>
+      <div class="field"><span class="label"><b>{{ _('difficulty') }}</b></span>
+        <div class="segmented" role="radiogroup">
+          {% for lvl in levels %}<input type="radio" name="level" id="l-{{ lvl }}" value="{{ lvl }}" {{ 'checked' if lvl == 'intermediate' }}><label for="l-{{ lvl }}">{{ _('level_' ~ lvl) }}</label>{% endfor %}
+        </div></div>
+      <div class="field"><span class="label"><b>{{ _('ai_engine') }}</b></span>
+        <div class="segmented" role="radiogroup">
+          <input type="radio" name="engine" id="e-minimax" value="minimax" checked><label for="e-minimax">{{ _('engine_minimax') }}</label>
+          <input type="radio" name="engine" id="e-stockfish" value="stockfish" {{ 'disabled' if not engines.stockfish }}><label for="e-stockfish">Stockfish{% if not engines.stockfish %} ({{ _('not_installed') }}){% endif %}</label>
+        </div>
+        <small class="muted">{{ _('engine_help') }}</small></div>
+      <div><button class="btn btn-primary btn-lg" type="submit">{{ icon('play') }} {{ _('start_game') }}</button></div>
+    </form>
+  </section>
+
+  <section id="game-area" hidden>
+    <div class="game-layout">
+      {{ board_column() }}
+      <aside class="side-panel">
+        <div class="game-status" id="status" role="status" aria-live="polite"></div>
+        <div class="card" style="padding:1rem">
+          <div class="row between"><b>{{ _('evaluation') }}</b><span class="muted small" id="engine-info"></span></div>
+          <div class="eval-bar" style="margin-top:.5rem" title="{{ _('evaluation') }}"><span id="eval-fill" style="width:50%"></span></div>
+          <div id="thinking" class="row muted small" hidden style="margin-top:.5rem"><span class="spinner" style="width:16px;height:16px;border-width:2px"></span> {{ _('thinking') }}</div>
+        </div>
+        <div class="card" style="padding:1rem">
+          <div class="moves-list" id="moves" aria-label="{{ _('moves') }}"></div>
+          {{ replay_controls() }}
+        </div>
+        <div class="board-toolbar">
+          <button class="btn btn-sm" data-action="hint">{{ icon('hint') }} {{ _('hint') }}</button>
+          <button class="btn btn-sm" data-action="undo">{{ icon('undo') }} {{ _('undo') }}</button>
+          <button class="btn btn-sm" data-action="flip">{{ icon('flip') }} {{ _('flip_board') }}</button>
+          <button class="btn btn-sm" data-action="pause">{{ _('pause') }}</button>
+          <button class="btn btn-sm" data-action="claim" id="btn-claim" hidden>{{ icon('handshake') }} {{ _('claim_draw') }}</button>
+          <button class="btn btn-sm btn-danger" data-action="resign">{{ icon('flag') }} {{ _('resign') }}</button>
+          <button class="btn btn-sm" data-action="pgn">{{ icon('download') }} PGN</button>
+          <button class="btn btn-sm btn-emerald" data-action="analyse" id="btn-analyse" hidden>{{ icon('chart') }} {{ _('analyse_game') }}</button>
+          <button class="btn btn-sm" data-action="rematch">{{ _('rematch') }}</button>
+          <button class="btn btn-sm btn-primary" data-action="new">{{ icon('plus') }} {{ _('new_game') }}</button>
+        </div>
+        {% if not current_user.is_authenticated %}<p class="muted small">{{ _('guest_save_hint') }}</p>{% endif %}
+      </aside>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}{{ board_scripts() }}<script src="{{ url_for('static', filename='js/charts.js') }}?v={{ app_version }}"></script><script src="{{ url_for('static', filename='js/play-computer.js') }}?v={{ app_version }}"></script>{% endblock %}

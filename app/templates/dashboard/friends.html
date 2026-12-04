@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ _('friends') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ _('friends') }}</h1><p class="muted">{{ _('friends_desc') }}</p></div></div>
+<div class="grid grid-2">
+  <div class="card">
+    <h3>{{ icon('plus') }} {{ _('add_friend') }}</h3>
+    <form class="row" id="friend-search" autocomplete="off">
+      <input class="input" id="friend-q" placeholder="{{ _('search_username') }}" minlength="2" maxlength="24" dir="ltr" style="flex:1" aria-label="{{ _('search_username') }}">
+      <button class="btn" type="submit">{{ icon('search') }} {{ _('search') }}</button>
+    </form>
+    <ul class="list" id="friend-results" style="margin-top:.75rem"></ul>
+  </div>
+  <div class="card">
+    <h3>{{ icon('bell') }} {{ _('friend_requests') }}</h3>
+    {% if pending %}<ul class="list">{% for r in pending %}
+      <li><a href="{{ url_for('dashboard.profile', username=r.requester.username) }}">{{ r.requester.display_name }}</a>
+        <span class="row" style="margin-inline-start:auto">
+          <button class="btn btn-sm btn-primary" data-api="/friends/{{ r.id }}/accept" data-reload>{{ _('accept') }}</button>
+          <button class="btn btn-sm" data-api="/friends/{{ r.id }}/decline" data-reload>{{ _('decline') }}</button></span></li>{% endfor %}</ul>
+    {% else %}<p class="empty">{{ _('no_requests') }}</p>{% endif %}
+    {% if sent %}<p class="muted small">{{ _('sent_requests') }}: {% for r in sent %}{{ r.addressee.username }}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+  </div>
+</div>
+<div class="card" style="margin-top:1.25rem">
+  <h3>{{ icon('users') }} {{ _('my_friends') }} ({{ friends|length }})</h3>
+  {% if friends %}<ul class="list">{% for f in friends %}
+    <li><span class="status-dot {{ 'on' if f.is_online }}"></span><img class="avatar" src="{{ f.avatar_url }}" alt="">
+      <a href="{{ url_for('dashboard.profile', username=f.username) }}">{{ f.display_name }}</a>
+      <span class="row" style="margin-inline-start:auto">
+        <a class="btn btn-sm" href="{{ url_for('play.online') }}">{{ icon('knight') }} {{ _('challenge') }}</a>
+        <button class="btn btn-sm btn-ghost" data-api="/friends/{{ f.username }}" data-method="DELETE" data-confirm="{{ _('confirm_remove_friend') }}" data-reload>{{ _('remove_friend') }}</button></span></li>{% endfor %}</ul>
+  {% else %}<p class="empty">{{ _('no_friends_yet') }}</p>{% endif %}
+</div>
+{% if blocked %}
+<div class="card" style="margin-top:1.25rem"><h3>{{ _('blocked_players') }}</h3>
+  <ul class="list">{% for b in blocked %}<li>{{ b.blocked.username }}
+    <button class="btn btn-sm" style="margin-inline-start:auto" data-api="/users/{{ b.blocked.username }}/block" data-method="DELETE" data-reload>{{ _('unblock') }}</button></li>{% endfor %}</ul></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/friends.js') }}?v={{ app_version }}"></script>{% endblock %}

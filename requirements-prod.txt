@@ -1,0 +1,5 @@
+-r requirements.txt
+gunicorn>=23.0
+# 2.9.11+ ships wheels for Python 3.14
+psycopg2-binary>=2.9.11
+redis>=6.2

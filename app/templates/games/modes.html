@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ _('choose_mode') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ _('choose_mode') }}</h1><p class="muted">{{ _('choose_mode_desc') }}</p></div></div>
+<div class="grid grid-3">
+  <a class="card card-link mode-card" href="{{ url_for('play.computer') }}">
+    <div class="mode-icon">{{ icon('robot') }}</div><h3>{{ _('mode_computer') }}</h3>
+    <p class="muted">{{ _('mode_computer_desc') }}</p><span class="tag gold">{{ _('works_offline') }}</span></a>
+  <a class="card card-link mode-card" href="{{ url_for('play.local') }}">
+    <div class="mode-icon">{{ icon('users') }}</div><h3>{{ _('mode_local') }}</h3>
+    <p class="muted">{{ _('mode_local_desc') }}</p><span class="tag gold">{{ _('works_offline') }}</span></a>
+  <a class="card card-link mode-card" href="{{ url_for('play.online') }}">
+    <div class="mode-icon">{{ icon('globe') }}</div><h3>{{ _('mode_online') }}</h3>
+    <p class="muted">{{ _('mode_online_desc') }}</p><span class="tag">{{ _('account_required') }}</span></a>
+</div>
+<div class="grid grid-3" style="margin-top:1.25rem">
+  <a class="card card-link" href="{{ url_for('play.find_match') }}"><h3>{{ icon('search') }} {{ _('find_opponent') }}</h3><p class="muted">{{ _('find_opponent_desc') }}</p></a>
+  <a class="card card-link" href="{{ url_for('play.create_room') }}"><h3>{{ icon('plus') }} {{ _('create_private_room') }}</h3><p class="muted">{{ _('create_room_desc') }}</p></a>
+  <a class="card card-link" href="{{ url_for('play.join_room') }}"><h3>{{ icon('link') }} {{ _('join_room') }}</h3><p class="muted">{{ _('join_room_desc') }}</p></a>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ _('login') }}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h1 style="font-size:1.8rem">{{ _('welcome_back') }}</h1>
+    <p class="muted">{{ _('login_subtitle') }}</p>
+    <form method="post" class="form" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="field"><label for="login">{{ _('username_or_email') }}</label>
+        <input class="input" id="login" name="login" value="{{ form.login.data or '' }}" autocomplete="username" required maxlength="120"></div>
+      <div class="field"><label for="password">{{ _('password') }}</label>
+        <input class="input" id="password" type="password" name="password" autocomplete="current-password" required maxlength="128"></div>
+      <label class="checkbox"><input type="checkbox" name="remember" value="y"> {{ _('remember_me') }}</label>
+      <button class="btn btn-primary btn-lg" type="submit">{{ _('login') }}</button>
+    </form>
+    <p class="muted" style="margin-top:1rem">{{ _('no_account') }} <a href="{{ url_for('auth.register_view') }}">{{ _('register') }}</a></p>
+    <p class="muted small">{{ _('guest_hint') }} <a href="{{ url_for('play.computer') }}">{{ _('play_computer') }}</a> · <a href="{{ url_for('play.local') }}">{{ _('mode_local') }}</a></p>
+  </div>
+</div>
+{% endblock %}

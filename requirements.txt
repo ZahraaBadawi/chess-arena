@@ -1,0 +1,21 @@
+# Chess Arena — runtime dependencies. Supports Python 3.12, 3.13 and 3.14.
+# Minimum versions + upper bounds on the next major version: pip installs the newest release that
+# ships ready-made wheels for your Python version (needed for Python 3.14), without breaking changes.
+Flask>=3.1.1,<4
+Werkzeug>=3.1.3,<4
+Jinja2>=3.1.6,<4
+Flask-SocketIO>=5.5.1,<6
+python-socketio>=5.13,<6
+simple-websocket>=1.1,<2
+Flask-SQLAlchemy>=3.1.1,<4
+SQLAlchemy>=2.0.41,<2.1
+Flask-Login>=0.6.3,<0.7
+Flask-WTF>=1.2.2,<2
+WTForms>=3.2.1,<4
+email-validator>=2.2,<3
+Flask-Migrate>=4.1,<5
+Flask-Limiter>=3.12,<5
+python-dotenv>=1.1
+chess>=1.11.2,<2
+# Pillow 11.3+ publishes wheels for Python 3.14 (11.2 does not → would try to compile on Windows)
+Pillow>=11.3
